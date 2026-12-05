@@ -1,0 +1,49 @@
+\section{Introduction}
+\label{sec:intro}
+
+National forecasts of U.S. data center electricity demand focus primarily on surging artificial intelligence compute loads \citep{shehabi2024lbnl,smith2026lbnl}.
+They do not, however, treat cryptographic upgrades as a distinct driver of power demand.
+Yet the same AI advances pulling gigawatts onto the grid are also accelerating codebreaking, adding urgency to quantum readiness and ``harvest now, decrypt later'' risk.\footnote{That is, recording encrypted traffic today to decrypt once the tools exist.}
+As a result, deadlines for retiring old cryptography are compressing well below five-to-ten-year hardware refresh cycles.
+Under illustrative cloud assumptions, today's web-certificate and post-quantum updates add a median 0.09\% facility power premium, or 0.15\% in a separate case where the updates disrupt hardware acceleration.
+At a 500\,TWh/yr U.S. baseline and \$70/MWh, those medians translate to roughly 0.05--0.09\,GW and \$30--\$55\,M/yr.
+By contrast, a future bulk-encryption shock that raised fleet-weighted U.S. load by 1--5\% would add 0.6--2.9\,GW of continuous load and \$350\,M--\$1.75\,B/yr.
+
+Understanding why two cryptographic transitions can have vastly different grid impacts starts with how encrypted connections work.
+Every secure connection performs two separate jobs.
+The \term{handshake} checks digital certificates and agrees on a secret key once when a session begins, much like checking a passport at a border.
+\term{Bulk encryption} then continuously scrambles every gigabyte of data moving over networks or sitting on disk.
+For more than twenty years, bulk encryption has relied on one global standard, the Advanced Encryption Standard (AES).
+That stability let chipmakers etch tiny, ultra-efficient AES circuits directly into server CPUs, network cards, firewalls, switches, and storage drives.
+Those built-in circuits make encryption almost free in electricity, but fixed-function network chips cannot be reprogrammed for a new formula.
+If a security break, mode retirement, or policy mandate ever forced data centers off built-in AES circuits, scrambling that same traffic in general-purpose software could require 2$\times$ to 30$\times$ more processor work.
+We call the resulting extra electricity the \keyterm{cryptographic transition power premium}.
+
+On December~2--3, 2026, this timeline mismatch became an immediate operational sprint (\cref{fig:timeline}).
+After years of preparation around new post-quantum standards and compact web certificates,\footnote{NIST finalized ML-KEM (FIPS~203) and ML-DSA (FIPS~204) in August 2024 \citep{nist2024fips203,nist2024fips204}, and Google Chrome introduced its Merkle Tree Certificate (MTC) roadmap in February 2026 to avoid oversized post-quantum certificate chains \citep{chrome2026mtc}. Both the UK NCSC \citep{ncsc2026statement} and NIST \citep{nist2026statement} reaffirmed confidence in these standards in December 2026.}
+governments, browsers, and certificate authorities issued synchronized directives.
+The U.S. National Security Agency urged immediate post-quantum migration \citep{nsa2026advisory}, alongside a nine-company industry coalition \citep{industry2026joint}.
+Google Chrome gave operators roughly 100 days, until \textbf{March~15, 2027}, to retire legacy certificate-authority keys, and Let's Encrypt accelerated its post-quantum certificate rollout.\footnote{The NSA advisory preceded CNSA~2.0's January~1, 2027 milestone for new National Security System acquisitions, while CNSA~2.0 retains AES-256 for bulk encryption \citep{nsa2022cnsa20}. Chrome's March~15, 2027 cutoff targets ECDSA~P-256 (\code{secp256r1}) CA keys while encouraging server-key migration and hybrid \code{X25519MLKEM768} key agreement \citep{chrome2026p256}. Let's Encrypt accelerated ML-DSA MTC work (aiming for early February 2027, without a firm date), noted its own ECDSA roots and intermediates already use P-384, and recommended P-384 (\code{secp384r1}) and RSA-3072 defaults for ACME clients \citep{letsencrypt2026crypto}.}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\linewidth,
+    alt={Horizontal timeline from August 2024 NIST PQC standards through December 2026 advisories to Chrome's March 15, 2027 100-day CA cutoff, contrasted against a 5-to-10-year hardware refresh cycle.}]{timeline}
+  \caption{Compressed cryptographic transition velocity versus data center hardware lifecycles, 2024--2027. All 2024--2027 directives concern asymmetric cryptography and authentication (including key establishment, web certificates, and firmware trust) while leaving AES bulk encryption intact, yet Chrome's $\sim$100-day cutoff shows industry-wide deprecation can be mandated far faster than 5--10 year silicon refresh cycles \citep{nist2024fips203,nist2024fips204,chrome2026mtc,nsa2026advisory,chrome2026p256,letsencrypt2026crypto}.}
+  \label{fig:timeline}
+\end{figure}
+
+Crucially, every 2026--2027 directive targets asymmetric (public-key) cryptography and authentication, including connection handshakes, certificate signatures, and firmware trust, while leaving hardware AES intact for bulk data.
+Moreover, Chrome's mandatory cutoff applies only to certificate-authority keys, which sign once at issuance, whereas upgrading website server keys is recommended rather than forced.
+Moving server keys from P-256 to P-384 is likewise an interim classical hardening step rather than a quantum-resistant upgrade.
+Yet a 100-day browser cutoff proves that industry-wide deprecation can be mandated in a single quarter.
+
+Full-round AES-256 remains unbroken and structurally insulated from algebraic public-key and lattice attacks, retaining a 128-bit security margin even against quantum search.
+Nevertheless, recent AI-assisted results span asymptotic lattice algorithms, sub-exponential satisfiability proofs, and attacks on reduced-round symmetric ciphers.
+Policy shifts, such as retiring a specific AES mode or mandating a national cipher, pose a similar risk.
+Together, these pressures show why fixed-function bulk-encryption hardware creates a real tail risk if AES were ever forced into retirement.\footnote{\emph{Asymptotic} results are theoretical and not yet practical; \emph{reduced-round} attacks target simplified variants with fewer rounds than the deployed cipher. In 2026, public AI-assisted mathematics and cryptanalysis releases demonstrated rapid progress across both asymmetric and symmetric domains without breaking deployed full-round standards. Anthropic published Lean~4--formalized asymptotic (``galactic'') quantum algorithms for structured Module-LWE lattices and a sub-exponential deterministic \#3-SAT refutation of the Exponential Time Hypothesis (\url{https://github.com/anthropics/formal-math}). It also released reduced-round symmetric key-recovery artifacts for 7-round AES-128 (versus 10 rounds for full AES-128 and 14 for AES-256), 13-round LEA-128, and the HAWK lattice candidate (\url{https://github.com/anthropics/cryptography-research-demo}). OpenAI published an independent asymptotic ETH refutation and exact quantum-factoring circuit results among 376 mathematical manuscript families (\url{https://github.com/openai/math}). Because fixed-function offload silicon typically hardwires specific AEAD modes such as AES-GCM, even a mode-level deprecation or non-AES sovereign cipher mandate can trigger the same hardware cliff without breaking the AES-256 block cipher itself.}
+
+This letter contributes three reproducible building blocks for operators, architects, and grid planners.
+First, we pair commercial offload-cliff evidence with a \fleetNodes-node x86 and \webNodes-device ARM cryptographic benchmark (\cref{sec:cliff}).
+Second, we build a net before-and-after facility power model with disclosed scenario-input distributions and an explicit capacity-displacement boundary (\cref{sec:model}).
+Third, we derive conditional fleet-weighted U.S. scaling bounds, a wall-power validation protocol, and design takeaways (\cref{sec:scenarios,sec:validation,sec:implications}).

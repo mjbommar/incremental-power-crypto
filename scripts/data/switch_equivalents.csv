@@ -1,0 +1,4 @@
+implementation,gbps_per_core,active_tbps,required_cores,core_power_w
+Hardware-accelerated AES-GCM (CPU),50.0,2.5600000000000005,51.2,307.2
+Vectorized ChaCha20-Poly1305 (CPU),15.0,2.5600000000000005,170.7,1024.0
+Unaccelerated software fallback (CPU),2.0,2.5600000000000005,1280.0,7680.0

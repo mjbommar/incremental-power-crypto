@@ -1,0 +1,49 @@
+\section{Validation and Limitations}
+\label{sec:validation}
+
+Two empirical gaps separate these conditional bounds from calibrated national forecasts: fleet-wide telemetry isolating the cryptographic power share ($s_{\mathrm{crypto}}$ in \cref{eq:topdown}), and wall-socket power measurements across hardware offload cliffs.
+Raw single-core encryption speed does not map linearly onto full-system wall power: idle server draw, processor power-boosting limits, memory power, and bypassed network-card savings all alter net watts per gigabyte.
+Empirical validation should therefore prioritize five controlled AC/DC metered protocols:
+\begin{enumerate}[itemsep=0.15em, topsep=0.3em]
+  \item \textbf{CPU instruction toggles:} measure wall-socket \emph{joules per protected gigabyte} (J/GB) on production x86 and ARM servers for hardware AES versus vectorized backup ciphers and software fallback.
+  \item \textbf{SmartNIC/DPU inline offload:} compare identical encrypted link throughput with inline hardware offload enabled versus host software fallback.
+  \item \textbf{Firewall algorithm cliff:} measure throughput and wall power on a firewall with fixed-function offload chips switching an encrypted (IPsec) tunnel from offloaded AES to a non-offloaded backup cipher.
+  \item \textbf{Web encryption (TLS) and post-quantum stack overhead:} quantify J/GB, J/handshake, and tail latency across operating-system, application, and proxy encryption stacks under realistic session-reuse rates.
+  \item \textbf{Storage fallback:} compare self-encrypting drives against host-side software disk encryption under sequential and random I/O.
+\end{enumerate}
+A discontinuous jump in J/GB on a firewall or DPU caused solely by changing the negotiated cipher would establish the compatibility cliff empirically, independent of future cryptanalysis.
+The right metric depends on the workload: \emph{joules per authenticated handshake} for handshake upgrades, and \emph{joules per token} or \emph{training step} at constant output for AI clusters.
+
+\paragraph{Limitations.}
+\label{sec:limitations}
+Six limitations bound our estimates.
+First, the model is a \emph{static operating-state analysis} under frozen hardware; it omits refresh schedules and transition duration.
+Second, our \fleetNodes-node x86 and \webNodes-device ARM benchmarks measure single-core encryption speed on laboratory hardware rather than production multi-socket server fleets under wall-socket metering.
+Our baseline facility size, effective core wattage $W_{\mathrm{core}}$, and throughput derating are also stylized, tunable scenario inputs rather than site-specific engineering measurements.
+Third, R1 models standardized classical and post-quantum handshake upgrades; layering additional, slower backup post-quantum algorithms could raise handshake costs above R1.
+
+Fourth, Monte Carlo inputs are sampled independently with $\Delta P_{\mathrm{saved}} = 0$.
+Positive traffic--handshake correlation would widen the upper tails, and our intervals reflect chosen input distributions rather than fleet telemetry.
+Fifth, scenarios hold delivered application workload constant rather than allowing latency degradation or relaxed internal encryption.
+Sixth, storage is only partly covered: the model captures encryption at rest only as extra passes on network traffic, omitting local storage I/O that never crosses the network and the one-time re-encryption of stored data.
+If a storage cipher changed, our premiums would therefore likely understate the power impact, especially for storage-heavy facilities.
+
+\section{Conclusion}
+\label{sec:implications}
+
+Three practical takeaways follow for operators, grid planners, and hardware designers.
+
+First, \textbf{today's 2026--2027 deadlines will not strain the grid; they are an engineering sprint, not an energy shock.}
+Chrome's March~15, 2027 cutoff targets certificate-authority keys signed once at issuance \citep{chrome2026p256}, and recommended server upgrades \citep{letsencrypt2026crypto} run only once per full handshake even though signing takes \fleetPthreeEightFourRange to \fleetRsaThreeKRange longer on x86 (\webPthreeEightFourRange to \webRsaThreeKRange on ARM).
+With bulk AES intact \citep{nsa2022cnsa20}, our illustrative scenarios add a median of only \mcOneMed (R1; P10--P90: \mcOneRange) or \mcTwoMed under offload disruption (R2; \mcTwoRange), equating to roughly 0.05--0.09\,GW and \$30--\$55\,M/yr at 500\,TWh/yr.
+Operators face a software and certificate-rotation race, while grid planners do not need to revise near-term load forecasts.
+
+Second, \textbf{gigawatt-scale grid impacts happen only if data centers lose AES without a fast software fallback, or if bottlenecks stall whole clusters.}
+Switching to a vectorized backup cipher like ChaCha20 keeps power increases below 1\% across most conventional-cloud scenarios once existing CPU encryption is netted out (R3: median \mcThreeMed, P10--P90 \mcThreeRange; only extreme inputs exceed 1\%).
+Multi-percent jumps require unaccelerated fallback (R4: median \mcFourMed, P10--P90 \mcFourRange) or whole-cluster capacity displacement (\cref{eq:capacity}).
+In that bulk-encryption tail, a 1--5\% fleet-weighted U.S. shock demands 0.6--2.9\,GW and \$350\,M--\$1.75\,B/yr.
+
+Third, \textbf{the stranding risk sits in fixed-function network and storage chips, not host CPUs, so buy and build programmable crypto hardware now.}
+Newer CPUs lose a larger relative speedup if AES circuits are bypassed (\fleetAesSwRange in our testbed), yet still retain fast vector fallback.
+Fixed-function firewalls, SmartNICs, and terabit switches hardwire AES with no software upgrade path.
+Prioritizing programmable cryptographic acceleration is therefore both an energy hedge and a security safeguard against retirement deadlines measured in months.\footnote{Examples include flexible network processors, reconfigurable chips such as FPGAs, and broader CPU vector instructions.}

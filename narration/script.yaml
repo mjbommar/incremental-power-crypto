@@ -1,0 +1,619 @@
+# Spoken script for the narrated reading of the paper.
+#
+# The prose in latex/sections/ is the source. This file is its adaptation for
+# the ear: citations and footnotes are dropped, equations and tables are said
+# in words, and quantities are spelled out because the speech check compares
+# numbers. `narration/build.py --stage check` refuses to run when the sections
+# or latex/preamble/numbers.tex change, until this script is reviewed and
+# `--stage pin` records the new hashes.
+slug: incremental-power-crypto
+title: Estimating Incremental Data Center Power Demand from Cryptographic Transitions
+status: draft
+voice:
+  model: gemini-3.8-flash-tts
+  voice: Enceladus
+  wpm: 175
+  style: >-
+    Warm, bright, engaged teaching voice in natural American English, reading a
+    short research paper aloud to one intelligent listener. Deliver this at a
+    brisk, fluent 170 to 180 words per minute, with forward momentum and lively
+    conversational energy. Use crisp articulation, varied intonation and
+    confident emphasis on the key numbers. Use short natural clause pauses and
+    brief sentence pauses, and connect the argument smoothly. Sound like an
+    excellent teacher who finds this genuinely interesting. Give each figure a
+    beat to land. Say abbreviations such as AES, CPU and NSA crisply, letter by
+    letter, at the same pace as the words around them. Stay in your natural
+    speaking register. No hype and no sales pitch. Read every word exactly.
+source_sha256:
+  latex/preamble/numbers.tex: cc209bd0d0bfc3ee6e0e0324f991ddc327670bf78166b4e375685243d1237ba0
+  latex/sections/01_introduction.tex: d2739446b34b5c29cf4f30beb5b2f509422474fa223d52948a6d33190bc72ba0
+  latex/sections/02_hardware_cliff.tex: 2f30cc60bcef440e2a67a2adaf8a62ada7737b3028468f985c7fb6f1500c34c0
+  latex/sections/03_model.tex: eb43d6cbbee8e4235c849ee40fa78ae8bfeef8e14f1b8ac555cf5469d01488ba
+  latex/sections/04_scenarios_grid.tex: b6301068abfd908c32798ec98fe869aa65352c5a4469766b7caa68629ae88e47
+  latex/sections/05_validation_implications.tex: 2fdd18c88d591f2f8319152d4734fbc56a6b2b8ba7d1f6809f170991115cb6bc
+segments:
+- chapter: About this reading
+  direction: >-
+    A clear, welcoming open. Read the title with weight, a small pause after
+    it, then move quickly and lightly through the housekeeping.
+  say: >-
+    Estimating Incremental Data Center Power Demand from Cryptographic
+    Transitions. A short letter by Michael Bommarito of Bommarito Consulting.
+    This is a narrated reading, in a synthetic voice, adapted for listening.
+    Equations and tables are described in words, and the citations, footnotes
+    and figures are in the written paper. Here is the question. If the world
+    had to change how it encrypts data, in a hurry, how much more electricity
+    would data centers need?
+
+- chapter: Introduction
+  direction: >-
+    Set up a puzzle. Even and curious through the forecasts, then lean in on
+    'Yet the same AI advances', and land the last sentence as the problem.
+  say: >-
+    National forecasts of United States data center electricity demand focus
+    mostly on surging artificial intelligence workloads. They do not isolate
+    cryptographic security upgrades as a separate driver of power use. Yet the
+    same AI advances pulling gigawatts onto the grid are also speeding up
+    codebreaking and security timelines, alongside quantum readiness and the
+    risk known as harvest now, decrypt later:
+    recording encrypted traffic today, to decrypt once the tools exist. As a
+    result, the deadlines for retiring old cryptography are compressing well below the five to ten years
+    it takes data centers to refresh their hardware.
+
+- direction: >-
+    The headline numbers. Small and calm for the first pair, a half beat before
+    'By contrast', then land the gigawatts and the dollars at full voice.
+  say: >-
+    Here is the short answer. Under illustrative cloud assumptions, today's
+    web-certificate and post-quantum updates add a median of zero point zero
+    nine percent to facility power, or zero point one five percent in a
+    separate case where some hardware offload is disrupted. Applied uniformly
+    to a United States baseline of five hundred terawatt-hours a year, at
+    seventy dollars per megawatt-hour, those medians come to roughly zero
+    point zero five to zero point zero nine gigawatts, and thirty to fifty-five
+    million dollars a year. These are conditional illustrations, not
+    forecasts. By contrast, a future shock to bulk encryption of one to five
+    percent, weighted across the fleet, would add zero point six to two point
+    nine gigawatts of continuous load, and three hundred fifty million dollars
+    to one point seven five billion dollars a year.
+
+- chapter: Two jobs in every secure connection
+  direction: >-
+    Patient explanation of two ideas. Give 'handshake' and 'bulk encryption' a
+    clear landing each, and enjoy the passport comparison.
+  say: >-
+    Why can two cryptographic transitions have such different effects on the
+    grid? It starts with how encrypted connections work. Every secure
+    connection does two separate jobs. The first is a handshake, which checks
+    digital certificates and agrees on a secret key, once, when a session
+    begins. It is much like checking a passport at a border. The second is bulk
+    encryption, which continuously scrambles every gigabyte of data moving over
+    networks or sitting on disk.
+
+- direction: >-
+    Build the stakes. Easy and admiring through 'almost free in electricity',
+    then turn on 'but', and punch 'two to thirty times'.
+  say: >-
+    For more than twenty years, bulk encryption has relied on one global
+    standard, AES, the Advanced Encryption Standard. That let chipmakers etch
+    tiny, ultra-efficient AES circuits directly into server CPUs, network
+    cards, firewalls, switches, and storage drives. Those built-in circuits
+    make encryption almost free in electricity. But fixed-function network
+    chips cannot be reprogrammed for a new formula. If a security break ever
+    forced data centers off AES, scrambling that same traffic in
+    general-purpose software could require two to thirty times more processor
+    work. We call that a cryptographic transition power premium: the same
+    delivered traffic, requiring substantially more processor work.
+
+- chapter: The December sprint
+  direction: >-
+    A news beat, quick and vivid. Land 'roughly one hundred days' and the March
+    date firmly.
+  say: >-
+    On December 2 and December 3, twenty twenty-six, this timeline mismatch
+    became an immediate operational sprint. The groundwork had been laid for years. The
+    National Institute of Standards and Technology finalized its post-quantum
+    standards in August twenty twenty-four, and Google Chrome introduced a
+    roadmap for compact web certificates in February twenty twenty-six. Then,
+    over those two days, governments, browsers, and certificate
+    authorities issued synchronized directives. The National Security Agency
+    urged immediate post-quantum migration, alongside a coalition of nine
+    companies. Google Chrome gave operators roughly one hundred days, until
+    March fifteenth, twenty twenty-seven, to retire legacy
+    certificate-authority keys. And Let's Encrypt accelerated its rollout of
+    post-quantum certificates.
+
+- direction: >-
+    The key distinction of the paper. Slow a little on 'leaving hardware AES
+    intact', and end on the hundred-day point as a fact that should surprise.
+  say: >-
+    Crucially, every one of these directives concerns asymmetric, or
+    public-key, cryptography and authentication. That means things such as
+    connection handshakes, certificate signatures, and firmware trust. All of them leave hardware AES intact for bulk data.
+    Chrome's mandatory cutoff applies only to certificate-authority keys,
+    which sign once, at issuance. Upgrading the keys on website servers is
+    recommended rather than forced. Moving those server keys from P-256 to
+    P-384 is likewise an interim classical hardening step, not quantum
+    resistance itself. Yet a one-hundred-day browser cutoff proves that an
+    industry-wide deprecation can be mandated in a single quarter.
+
+- direction: >-
+    Fair and careful. Reassuring and firm that AES-256 is unbroken, then turn
+    on 'Nevertheless' and build to 'a legitimate tail risk'.
+  say: >-
+    To be clear, full-round AES-256 remains unbroken. It is structurally
+    insulated from the algebraic attacks that threaten public-key and lattice
+    systems, and it retains a 128-bit security margin even against quantum
+    search. Nevertheless, recent AI-assisted results have spanned lattice algorithms
+    that are theoretical and not yet practical, sub-exponential satisfiability
+    proofs, and attacks on simplified, fewer-round versions of symmetric
+    ciphers. And fixed-function silicon typically
+    hardwires one specific mode of AES. So even retiring a mode, or a national
+    mandate for a different cipher, could trigger the same hardware cliff
+    without anyone breaking AES itself. Together, these show why
+    fixed-function bulk-encryption hardware creates a legitimate tail risk, if
+    AES were ever forced into retirement.
+
+- chapter: What this letter contributes
+  direction: >-
+    Brisk and organized. Count the three contributions clearly on first,
+    second, third.
+  say: >-
+    This letter contributes three reproducible building blocks for operators,
+    architects, and grid planners. First, evidence of offload cliffs in
+    commercial hardware, paired with a cryptographic benchmark across ten x86
+    machines and three ARM devices. Second, a net before-and-after model of
+    facility power, with disclosed input distributions and an explicit
+    boundary for capacity displacement. Third, conditional scaling to the
+    United States fleet, a protocol for validating the model with wall-power
+    measurements, and conclusions for design.
+
+- chapter: Hardware compatibility cliffs
+  direction: >-
+    Teaching voice, opening a new section. Contrast the two fallbacks:
+    'moderately slower' lightly, 'over an order of magnitude slower' heavily.
+  say: >-
+    To see why changing the bulk cipher matters for electricity demand, it
+    helps to understand what hardware AES means inside a modern data center.
+    Because AES has been the world's workhorse bulk cipher for more than two
+    decades, chipmakers etched specialized AES circuits directly into every
+    modern server CPU. Those dedicated circuits encrypt gigabytes per second
+    on a single processor core, for a few watts. If AES were retired, a server
+    CPU could still adopt a replacement cipher through a software update. It
+    would fall back in one of two ways. One is vectorized software, using a
+    software-friendly backup cipher on the chip's general-purpose parallel
+    math units, which is moderately slower. The other is unaccelerated
+    software fallback, running AES without the dedicated hardware
+    instructions, which is over an order of magnitude slower.
+
+- direction: >-
+    Walk the list of devices at an even pace, then slow down and define the
+    'algorithm compatibility cliff' as the term to remember.
+  say: >-
+    Outside the server CPU, hardware specialization goes even further. Much of
+    a data center's bulk encryption is done by fixed-function silicon rather
+    than by server CPUs. Data in flight is encrypted inside firewalls, smart
+    network interface cards, data processing units, and top-of-rack switches.
+    Data at rest is encrypted inside self-encrypting storage drives. The
+    practice is called hardware offload. These hardwired
+    circuits move terabits of encrypted data per second at negligible
+    electricity cost. But unlike a CPU, they cannot be reprogrammed for a new
+    cipher. Negotiating an algorithm that this hardware acceleration does not
+    support triggers an algorithm compatibility cliff, pushing encryption off low-power network
+    chips and onto power-hungry host CPUs.
+
+- direction: >-
+    A table read aloud as five short cases. A small lift on each layer's name,
+    then settle on what happens to it.
+  say: >-
+    The paper's first table walks through five infrastructure layers. Server
+    CPUs have dedicated AES circuits plus vector units, so a cipher change
+    drops them to slower vector software. Firewalls use fixed-function chips,
+    and unsupported ciphers fall back to the CPU. Smart network cards and data
+    processing units encrypt packets inline, and a change shifts that work to
+    their own processors or to host cores. Core switches encrypt links at wire
+    rate, so a change strands the switch silicon and shifts the work to hosts.
+    And cloud stacks offload AES for both transport and storage, so they would
+    need separate remediation for the network and for storage. Vendor
+    documentation confirms that this cliff already exists in production
+    hardware today.
+
+- direction: >-
+    A worked example with escalating numbers. Each step up should sound bigger
+    than the last: fifty cores, one hundred seventy, then over twelve hundred.
+  say: >-
+    Here is an illustrative, order-of-magnitude example. A single top-of-rack
+    switch, one rack unit tall, can encrypt up to twelve point eight terabits
+    per second at wire rate. Suppose its links average twenty percent
+    utilization, or about two point six terabits per second of active traffic
+    in one direction. Moving a single encryption pass off the switch and onto
+    host CPUs shows the scale of the cliff. Take an illustrative six watts per
+    core, before counting the server chassis, memory bandwidth, or cooling.
+    That single pass would occupy on the order of fifty cores with fast
+    hardware AES, or about zero point three kilowatts. With vectorized
+    software, it takes roughly one hundred seventy cores, about one kilowatt.
+    And without dedicated AES instructions, it takes over twelve hundred
+    cores, or seven to eight kilowatts.
+
+- chapter: The benchmark
+  direction: >-
+    Methods, read with interest rather than flatly. Count off the four things
+    measured, and end on the caveat in a candid tone.
+  say: >-
+    To calibrate these penalties across hardware generations, rather than
+    overfitting to a single processor, we ran a reproducible, single-core
+    OpenSSL benchmark across ten different Linux x86 machines, spanning five
+    generations of Intel and AMD processors. We corroborated it with browser
+    measurements on three ARM mobile devices: two Android smartphones and one
+    Apple iPad. Each x86 machine measures four things. Hardware AES. A
+    vectorized software backup cipher called ChaCha20. Software-fallback AES,
+    with the dedicated AES circuits turned off. And the key-exchange and
+    signature operations of the handshake. These are single-core laboratory
+    runs, so they serve as calibration points, not universal production
+    constants. The model reduces these lab speeds to reflect real-world
+    overhead, and sweeps wide input ranges.
+
+- direction: >-
+    First finding. Let the ratios climb in the voice across the three chip
+    generations, then drop to a careful, precise tone for the caveat.
+  say: >-
+    Three calibration findings emerge. First, newer CPUs in our testbed get a
+    larger relative advantage from dedicated AES circuits. Single-core
+    hardware AES throughput rises by roughly four times across our machines, from
+    three point one to twelve point seven gigabytes per second. The ratio of
+    hardware to software AES spans fourteen to thirty-four times overall. It
+    is fourteen to sixteen times on older Xeon chips, twenty-one to twenty-two
+    times on Intel's Meteor Lake and Alder Lake chips, and thirty-three to thirty-four
+    times on AMD's Zen 4. But software AES also gets faster on newer cores, so
+    a larger ratio does not by itself mean more added work per byte. Turning
+    off hardware AES is strictly an illustrative worst-case stress test, not a
+    proposed replacement cipher.
+
+- direction: >-
+    Second finding, the reassuring one. Lighter and quicker; land 'one point
+    four to two point six times' as good news.
+  say: >-
+    Second, substituting vectorized software stays comparatively efficient on
+    every x86 generation we tested. Switching from hardware AES to the
+    software-friendly backup cipher, ChaCha20, costs one point four to two
+    point six times the CPU time across all ten machines. The penalty runs
+    from about one point five times on older Xeons to about two point five
+    times on newer Intel and AMD chips.
+
+- direction: >-
+    Third finding has a twist: big per-signature numbers, small total effect.
+    Play up the multiples, then relax into 'modest at facility scale'.
+  say: >-
+    Third, stronger handshake signatures are costly per signature, yet minor
+    as a share of the full handshake. Post-quantum key exchange with ML-KEM
+    costs about the same CPU time as the classical exchange it is paired with,
+    so the hybrid adds only a small cost, about four percent of our modeled
+    signing increment. Signatures are a different story. Moving off the legacy P-256
+    curve raises CPU time per signature by eight point four to twelve point
+    four times for P-384, thirty-eight to sixty-three times for the
+    post-quantum ML-DSA, and thirty-seven to eighty-four times for RSA-3072.
+    The ARM devices show the same ordering, with smaller multiples. But a server signs once per full
+    handshake, and a certificate authority signs only at issuance. So these
+    upgrades remain modest at facility scale, unless extreme connection churn
+    or fragmented handshake packets degrade network efficiency.
+
+- chapter: The power model
+  direction: >-
+    New section, a conceptual pivot. Stress 'off' and 'onto', and treat the two
+    mistakes as a pair: one undercounts, one overcounts.
+  say: >-
+    Now the model. One tempting shortcut is to estimate power from
+    networking's historical share of electricity, which was four point five
+    percent of United States data center load in Lawrence Berkeley National
+    Laboratory's June twenty twenty-six update. That misses the core
+    mechanism. In an accelerated transition, load shifts off fixed-function
+    network silicon and onto higher-wattage host CPUs. The opposite mistake is
+    to count all of the replacement CPU work as new, even for traffic that is
+    already encrypted on host CPUs. That overstates the net penalty. So we
+    build a net before-and-after accounting model, paired with a top-down
+    check and a separate boundary for capacity displacement.
+
+- direction: >-
+    An equation said in words. Unhurried and very clear; a short pause between
+    the two shares of traffic, and stress 'subtract'.
+  say: >-
+    Picture a conventional cloud facility with some number of servers, each
+    carrying an average amount of network traffic. To avoid double counting,
+    we split the affected traffic into two shares that do not overlap. The
+    first share is traffic that fixed-function silicon accelerates today, so
+    its baseline cost on the host CPU is about zero. When it moves to
+    software, all of that work is new. The second share is traffic already
+    encrypted on host CPUs. For that share we count only the difference, and
+    subtract the AES work it displaces. For example, if a byte is already
+    encrypted on the host with hardware AES, and simply switches to ChaCha20,
+    the model counts only the difference in core time per byte, not the full
+    replacement cost. In both cases the work per byte is the number of
+    encryption passes divided by the software throughput per core. Passes are
+    an average over the workload. One point five passes, for example, means
+    half of the traffic is encrypted once, in transit, and half is encrypted
+    twice: once on the wire, and once at rest in object storage. Then we add the handshakes: the number of full handshakes per second,
+    times the extra CPU time each one takes. The total is the net number of
+    additional busy cores.
+
+- direction: >-
+    Finish the derivation briskly. Flag the simplification honestly, and make
+    the last sentence a neat, satisfying result.
+  say: >-
+    To turn cores into power, we multiply by an effective power per busy core.
+    It is a tunable parameter that rises from marginal headroom power, when
+    servers are lightly loaded, to values that include new machines under
+    heavy load. We set the power saved by idled network chips to zero. That is
+    a simplification on the high side, because those savings remain
+    unmeasured. Multiplying by the facility's power usage effectiveness, or
+    PUE, gives megawatts at the meter. And if cooling overhead scales in
+    proportion, the PUE cancels exactly from the percentage premium.
+
+- direction: >-
+    A quick sanity check. Land 'nine point five percent', then lower the voice
+    for the candid admission that the share is unmeasured.
+  say: >-
+    As a top-down check, suppose cryptography accounts for some share of a
+    facility's electricity, and its energy per operation rises by some
+    multiple. Then the facility's increase is that share, times the multiple
+    minus one. Even at a share of just zero point five percent, a loss of efficiency
+    of twenty times implies a nine point five percent increase for the facility.
+    But that share remains unmeasured across fleets. So this identity is a
+    sensitivity check, not a calibrated estimate.
+
+- direction: >-
+    The second-order risk. Slightly ominous on 'starves', then precise and
+    even on the arithmetic. A little emphasis on 'not twenty'.
+  say: >-
+    A separate risk is capacity displacement. Suppose software fallback forces
+    extra memory copies, saturates memory bandwidth, or starves high-wattage
+    AI accelerators of data. Then power per host rises while delivered
+    throughput falls, and an operator must add hosts to keep output constant.
+    The premium is one plus the power increase, divided by one minus the
+    throughput loss, minus one. If throughput falls ten percent with no change
+    in power, preserving output takes eleven point one percent more capacity.
+    If both move by ten percent, the joint premium is twenty-two point two
+    percent, not twenty. To avoid double counting, this effect is excluded
+    from the simulation and treated as a separate boundary, for clusters that
+    are limited by throughput.
+
+- chapter: The facility and the four scenarios
+  direction: >-
+    Sketch the example facility with concrete numbers. Friendly and
+    matter-of-fact, each figure landed.
+  say: >-
+    To show how the model behaves, we evaluate a stylized conventional cloud
+    facility. It has twenty thousand servers averaging four hundred watts
+    each. That is eight megawatts of server load, plus two megawatts of
+    network and storage, for ten megawatts of IT load. At an illustrative PUE
+    of one point three, the facility draws thirteen megawatts, or about one
+    hundred fourteen gigawatt-hours a year. Baseline host encryption runs at
+    an illustrative twenty-five gigabits per second per core, derated from our
+    laboratory range for real-world packet and operating-system overhead.
+    Traffic ranges from one to six gigabits per second per server, with three
+    as the most likely value.
+
+- direction: >-
+    The second table, as four cases of rising severity. Keep it moving, and
+    let scenario four sound like the stress test it is.
+  say: >-
+    We test four regimes, each with broad input ranges meant to span plausible
+    variation, not to pin down any single operator's fleet. Scenario one is
+    handshakes only: twenty to three hundred full handshakes per server each
+    second, and no change to bulk encryption. In scenario two, ten to
+    forty-five percent of traffic loses its hardware offload and lands on
+    host AES. In scenario three, twenty-five to sixty-five percent of traffic
+    leaves offload, and fifteen to thirty-five percent of traffic already on
+    hosts moves to a vectorized cipher running at eight to twenty-four
+    gigabits per second per core. In scenario four, forty to seventy percent
+    leaves offload and runs with no acceleration, at one to three gigabits per
+    second per core, across one to two passes.
+
+- chapter: Scenario results
+  direction: >-
+    Results, with the caveat first. Careful on 'not empirical confidence
+    intervals', then brighter and quicker through scenarios one and two.
+  say: >-
+    For each regime we drew ten thousand samples from those input
+    distributions. A caution first. The ranges that follow are percentiles
+    under our chosen inputs. They are not empirical confidence intervals
+    across real facilities, and they exclude capacity displacement. In
+    scenario one, all of the added cores come from handshake signing, and
+    facility power rises by a median of zero point zero nine percent. In
+    scenario two, some traffic falls off the offload silicon in network cards
+    or firewalls, and lands on host CPUs that still run hardware AES
+    instructions, not software fallback. The median there is zero point one
+    five percent. Handshake upgrades do not, by themselves, disable bulk
+    offload. One more detail. Several key inputs are skewed to the right, so
+    plugging the single most likely value of every input into the model
+    understates the center of the distribution. In scenarios one through
+    three, that most-likely-value result sits below the median.
+
+- direction: >-
+    The contrast that matters. Keep scenario three modest, pause before 'Only
+    in scenario four', and land 'four point two percent' and 'two added busy
+    cores per server'.
+  say: >-
+    In scenario three, once the AES work already done on hosts is subtracted,
+    broad vectorized substitution yields a median of zero point three six
+    percent. Roughly seventy percent of that added load comes from bulk
+    traffic, and extreme combinations of inputs can exceed one percent. Only
+    in scenario four does the center of the distribution reach multiple
+    percent. There, traffic runs in software without dedicated AES
+    instructions, and the median is four point two percent. That is roughly
+    two added busy cores per server, with over ninety-five percent of the load
+    from bulk traffic. In scenario three, the two inputs that drive the most
+    variation are network traffic per server and the throughput of the
+    replacement software.
+
+- direction: >-
+    A scope caution. Slower, level and deliberate.
+  say: >-
+    A note on scope. Scenarios three and four are conditional stress tests.
+    They are not forecasts implied by current guidance. Every announcement
+    from December twenty twenty-six keeps hardware-accelerated AES for bulk
+    traffic.
+
+- chapter: Scaling to the United States
+  direction: >-
+    Zoom out to the national picture. Steady through the method, then give the
+    Berkeley Lab figures room: each one is big.
+  say: >-
+    Moving from one facility to the national market takes explicit fleet
+    weighting. You cannot apply a conventional-cloud percentage uniformly to
+    every facility. The national change is a sum over facility classes: each
+    class's baseline electricity, times the share of it that is exposed, times
+    its own premium, plus any one-time energy to re-encrypt stored data.
+    Lawrence Berkeley National Laboratory estimated United States data center
+    load at one hundred seventy-six terawatt-hours in twenty twenty-three,
+    which was four point four percent of national electricity. Its reference
+    case for twenty thirty is six hundred forty-nine terawatt-hours, or eleven
+    point eight percent of national electricity, with AI servers accounting
+    for fifty-five percent of the total.
+
+- direction: >-
+    A worked hypothetical, then the conversion factors. Mark 'hypothetically'
+    clearly, and land each conversion as a rule of thumb worth remembering.
+  say: >-
+    AI training clusters carry a smaller direct share of bulk encryption, so
+    the national premium depends on which classes are exposed. Hypothetically,
+    if exposed conventional-cloud facilities were forty-five percent of
+    national data center electricity, a four point two percent facility
+    premium would be about one point nine percent nationally. At a baseline of
+    five hundred terawatt-hours a year, each one percent of fleet-weighted
+    premium equals five terawatt-hours a year. That is zero point five seven
+    gigawatts of average load, or three hundred fifty million dollars a year.
+    A five percent premium equals twenty-five terawatt-hours, two point eight
+    five gigawatts, and one point seven five billion dollars a year. These
+    are annual averages: the energy spread evenly across the year. They are a
+    benchmark for energy, not an estimate of the peak demand the grid must
+    serve, or of the generating capacity that must be built.
+
+- direction: >-
+    The exposure table, as a ladder from low to severe. Step the intensity up
+    with each facility type, and give 'severe' real weight.
+  say: >-
+    Exposure also differs by facility type. AI training clusters have low
+    direct exposure, but they carry a stall risk if slowed hosts leave
+    graphics processors idle. AI inference and API services have moderate
+    exposure, through high handshake rates. General cloud computing is
+    moderate to high, through lost network-card offload plus separate network
+    and storage updates. Object storage is high if the cipher changes, because
+    stored data must be re-encrypted once. And content delivery networks,
+    virtual private networks, and firewalls face severe exposure, because they
+    are crypto-heavy appliances sitting right on the fixed-function cliff.
+
+- chapter: What should be measured
+  direction: >-
+    Candid about what is missing. Plain and direct, no apology in the voice.
+  say: >-
+    What separates these conditional engineering bounds from calibrated
+    national forecasts? The largest gap is empirical. We lack fleet-wide telemetry
+    that isolates the share of power going to cryptography, and we lack
+    wall-socket power measurements across hardware offload cliffs. Raw
+    encryption speed on a single core does not map linearly onto wall power
+    for a whole system. Idle draw, limits on processor power boosting, memory
+    power, and savings from bypassed network cards all change the net watts
+    per gigabyte.
+
+- direction: >-
+    A numbered list of five experiments. Crisp and practical, a clear beat
+    between each one, like a lab plan.
+  say: >-
+    So we propose five controlled, metered experiments. One: toggle CPU
+    instructions, and measure wall-socket joules per protected gigabyte for
+    hardware AES, vectorized backup ciphers, and software fallback. Two:
+    compare the same encrypted link with inline offload on a smart network
+    card, and with fallback to host software. Three: measure a firewall as a
+    tunnel switches from offloaded AES to a backup cipher that is not
+    offloaded. Four: quantify the overhead of post-quantum handshakes across
+    operating-system, application, and proxy stacks, under realistic rates of
+    session reuse. Five: compare self-encrypting drives against software disk
+    encryption on the host.
+
+- direction: >-
+    The payoff of the experiments. Bright on 'solely from changing the
+    negotiated cipher', and confident to the end.
+  say: >-
+    Showing a discontinuous jump in joules per gigabyte on a firewall or data
+    processing unit, solely from changing the negotiated cipher, would
+    establish the compatibility cliff empirically, with no need to wait for a
+    cryptographic break. For handshake changes, the metric to target is
+    joules per authenticated handshake. For AI clusters, it is joules per
+    token, or per training step, at constant output.
+
+- chapter: Limitations
+  direction: >-
+    Six limitations, said straight. Even pace, no hedging tone, a clean beat
+    on each ordinal.
+  say: >-
+    Six limitations bound these estimates. First, the model is a static
+    analysis under frozen hardware. It omits refresh schedules and the
+    duration of the transition. Second, the benchmarks measure single-core
+    speed on laboratory hardware, not production fleets under wall-socket
+    metering, and the facility size, power per core, and the reduction for
+    real-world overhead are stylized inputs, not site measurements. Third, scenario one models standardized
+    handshake upgrades. Layering on slower backup post-quantum algorithms
+    could raise handshake costs above it. Fourth, the simulation samples its
+    inputs independently. A positive correlation between traffic and
+    handshakes would widen the upper tails. Fifth, the scenarios hold the
+    delivered workload constant. They do not allow latency to degrade or
+    internal encryption to be relaxed. Sixth, storage is only partly covered.
+    The model counts encryption at rest only as extra passes on network
+    traffic. It leaves out storage activity that never crosses the network,
+    and the one-time re-encryption of stored data. If a storage cipher
+    changed, our premiums would likely understate the power impact, most of
+    all for storage-heavy facilities.
+
+- chapter: Conclusions
+  direction: >-
+    First takeaway, and it is reassuring. Confident and clear; stress 'not an
+    imminent grid shock'.
+  say: >-
+    Three takeaways follow. First, the current sprint by the National Security
+    Agency, Chrome, and the web certificate ecosystem is an operational
+    engineering race, not an imminent grid shock. Chrome's March cutoff
+    targets certificate-authority keys, which sign once at issuance. The
+    recommended signing upgrades for servers do raise CPU time per signature
+    substantially, but they execute only once per full handshake. Because
+    bulk AES encryption remains intact, our endpoint-signing scenario adds a
+    median of zero point zero nine percent, and the separate
+    offload-disruption case adds zero point one five percent. Scaled uniformly
+    to five hundred terawatt-hours a year, those illustrative medians equate
+    to roughly zero point zero five to zero point zero nine gigawatts, and
+    thirty to fifty-five million dollars a year.
+
+- direction: >-
+    Second takeaway. Measured through the first half, then build to the large
+    numbers at the end and land them firmly.
+  say: >-
+    Second, under our illustrative conventional-cloud inputs, the central
+    eighty percent interval for vectorized software substitution stays below
+    one percent, once the AES work already on hosts is netted out. Premiums of
+    several percent arise only under unaccelerated bulk fallback, or when
+    whole clusters lose capacity. For a fleet-weighted shock of one to five
+    percent, that means zero point six to two point nine gigawatts, and three
+    hundred fifty million dollars to one point seven five billion dollars a
+    year.
+
+- direction: >-
+    The closing argument of the paper. Emphatic on 'not host CPUs', then warm
+    and conclusive: this is the recommendation.
+  say: >-
+    Third, the structural risk of stranded hardware comes from fixed-function
+    network and storage silicon, not from host CPUs. Newer CPUs gain the most
+    from dedicated AES circuits, yet they keep programmable vector paths to
+    fall back on. Fixed-function firewalls, smart network cards, and terabit
+    switches hardwire AES, with no software upgrade path. So prioritizing
+    programmable cryptographic hardware acceleration, such as flexible network processors,
+    reconfigurable chips, and broader CPU vector instructions, is a hedge for
+    energy efficiency as well as a security control, against future
+    retirement deadlines measured in months.
+
+- chapter: Where to find the paper
+  direction: >-
+    A short, friendly sign-off. Relaxed, a little slower, with a smile.
+  say: >-
+    That concludes this reading. The written paper has the equations, tables,
+    figures, and full references. The benchmark data, the model, and the
+    replication code are open, and they are documented in the online
+    technical supplement. Thank you for listening.

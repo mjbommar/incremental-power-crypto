@@ -1,0 +1,38 @@
+%% ============================================================
+%% main.tex — single entry point for EVERY build variant.
+%% ============================================================
+
+\IfFileExists{generated/metadata.tex}{%
+  \input{generated/metadata}%
+}{%
+  \errmessage{generated/metadata.tex is missing - run:
+    uv run scripts/generate_metadata.py}%
+}
+
+\ifPaperTwoColumn
+  \documentclass[\PaperBaseSize,\PaperPaperOption,twocolumn]{article}
+\else
+  \documentclass[\PaperBaseSize,\PaperPaperOption]{article}
+\fi
+
+\input{preamble/main}
+
+\begin{document}
+
+\input{frontmatter/titleblock}
+
+% ---------------- Body ------------------------------------------------
+\input{sections/01_introduction}
+\input{sections/02_hardware_cliff}
+\input{sections/03_model}
+\input{sections/04_scenarios_grid}
+\input{sections/05_validation_implications}
+
+% ---------------- Back matter -----------------------------------------
+% Disclosures are in the title footnote (scripts/generate_metadata.py);
+% backmatter/disclosures.tex is kept but no longer included.
+
+% ---------------- Bibliography ----------------------------------------
+\PrintBibliography
+
+\end{document}

@@ -1,0 +1,125 @@
+%% ============================================================
+%% preamble/styling.tex — section format, running heads, spacing, draft
+%%
+%% Purpose      : how the paper LOOKS — titlesec section formats,
+%%                fancyhdr running heads, line spacing (setspace), the
+%%                theorem environments, widow/orphan policy, and the
+%%                \DraftMode build-mode handling.
+%% Dependencies : titlesec + fancyhdr + setspace + amsthm (packages.tex),
+%%                colors.tex (pt-* tokens), generated/metadata.tex.
+%% Provenance   : titlesec section rules in the primary color, from the
+%%                datacenter/moratorium SSRN-cluster styling.tex; the
+%%                DRAFT banner discipline from book-template styling.tex.
+%% ============================================================
+
+\makeatletter
+
+% ----------------------------------------------------------------------
+% Line spacing (paper.yaml typography.linespacing). Law reviews double.
+% ----------------------------------------------------------------------
+\ifdefstring{\PaperLineSpacing}{double}{\doublespacing}{%
+  \ifdefstring{\PaperLineSpacing}{onehalf}{\onehalfspacing}{\singlespacing}}
+
+% ----------------------------------------------------------------------
+% ISO date for the draft banner.
+% ----------------------------------------------------------------------
+\newcommand{\pt@isodate}{\the\year-\two@digits\month-\two@digits\day}
+
+% ----------------------------------------------------------------------
+% Build modes. \DraftMode: line numbers + a "DRAFT" banner (never a
+% diagonal watermark — it fights running heads). The default build
+% suppresses it. \AnonMode is read in frontmatter/titleblock.
+% ----------------------------------------------------------------------
+\ifdefined\DraftMode
+  \usepackage[switch,columnwise]{lineno}
+  \newcommand{\pt@draftbanner}{%
+    {\normalfont\sffamily\bfseries\footnotesize\color{pt-draft}%
+      DRAFT\,\textperiodcentered\,\pt@isodate\,\textperiodcentered\,Comments welcome}}
+\else
+  \newcommand{\pt@draftbanner}{}
+\fi
+
+% ======================================================================
+% Section headings — titlesec, sans, primary color, with a thin rule
+% under \section (the SSRN-cluster look).
+% ======================================================================
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{pt-section}}
+  {\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{pt-section}}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{pt-section}}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.4\baselineskip}{0.6\baselineskip}
+\titlespacing*{\subsection}{0pt}{1.1\baselineskip}{0.4\baselineskip}
+\renewcommand{\bottomtitlespace}{0.08\textheight}
+
+% ======================================================================
+% Running heads — short title (recto) + page number (outer). Draft mode
+% replaces the centered head with the DRAFT banner.
+% ======================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\ifdefined\DraftMode
+  \fancyhead[C]{\pt@draftbanner}
+  \fancyhead[R]{\color{pt-folio}\thepage}
+\else
+  % Standard preprint look: no running head, centered folio in the footer.
+  \fancyfoot[C]{\color{pt-folio}\thepage}
+\fi
+% First page of each section (\section* title pages fall back to plain);
+% keep the folio in the footer there.
+\fancypagestyle{plain}{%
+  \fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyhead[C]{\pt@draftbanner}%
+  \fancyfoot[C]{\color{pt-folio}\thepage}}
+
+% ======================================================================
+% Theorem environments (amsthm) — shared numbering by section.
+% ======================================================================
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% ======================================================================
+% Float + caption polish; page-breaking policy.
+% ======================================================================
+\captionsetup{labelfont={bf,color=primary}, textfont={color=text-primary}}
+\captionsetup[sub]{labelfont={bf}, textfont={}}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+% Long footnotes may split across pages; forbidding it strands whitespace
+% above the footnote block whenever the next paragraph cannot fit.
+\interfootnotelinepenalty=100
+% Float placement: LaTeX's defaults are conservative and defer floats, which
+% leaves short pages. Let floats share a page with text more freely.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\tolerance=1500
+\emergencystretch=1.5em
+\ifPaperBibNatbib
+  \renewcommand{\bibfont}{\footnotesize}
+  \setlength{\bibsep}{1pt plus 1pt minus 1pt}
+\fi
+
+\makeatother

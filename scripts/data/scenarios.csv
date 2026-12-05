@@ -1,0 +1,5 @@
+key,label,traffic_gbps,f_offload_pct,f_cpu_sub_pct,gbps_per_core,passes,watts_per_core,bulk_cores_net,handshake_cores,total_cores,cores_per_server,gross_fac_mw,gross_fac_pct,gross_annual_gwh
+R1_asym_webpki,Asymmetric PQC & Web PKI transition (AES intact),3.0,0.0,0.0,25.0,1.0,6.0,0.0,1000.0,1000.0,0.05,0.0078,0.06,0.07
+R2_compat_offload,Conditional appliance offload loss (AES-NI/VAES kept),3.0,25.0,0.0,25.0,1.0,6.0,600.0,1000.0,1600.0,0.08,0.0125,0.1,0.11
+R3_simd_symmetric,Symmetric cipher substitution (vectorized SIMD),3.0,45.0,30.0,14.0,1.1,7.0,2815.7,1000.0,3815.7,0.19,0.0347,0.27,0.3
+R4_unaccel_stress,Illustrative unaccelerated software stress test,3.0,60.0,30.0,1.8,1.5,9.0,44280.0,1000.0,45280.0,2.26,0.5298,4.08,4.64

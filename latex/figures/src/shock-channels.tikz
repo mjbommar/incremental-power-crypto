@@ -1,0 +1,59 @@
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=5mm and 7.5mm,
+  stage/.style={
+    rectangle, rounded corners=2pt, draw=fig-accent-dark, thick,
+    fill=fig-fill, text=fig-ink, align=center,
+    minimum width=3.15cm, minimum height=1.1cm, inner sep=4pt
+  },
+  shock/.style={
+    rectangle, rounded corners=2pt, draw=amber-800, thick,
+    fill=amber-50, text=fig-ink, align=center,
+    minimum width=3.15cm, minimum height=1.1cm, inner sep=4pt
+  },
+  outcome/.style={
+    rectangle, rounded corners=2pt, draw=fig-ink, thick,
+    fill=gray-100, text=fig-ink, align=center,
+    minimum width=5.4cm, minimum height=1.1cm, inner sep=5pt
+  },
+  subnote/.style={
+    font=\scriptsize, text=fig-muted, align=center
+  },
+  flow/.style={-{Stealth[length=2.2mm]}, thick, draw=fig-accent-dark},
+  warnflow/.style={-{Stealth[length=2.2mm]}, thick, draw=amber-800, dashed}
+]
+
+% Top row: Four stages
+\node[stage] (trigger) {\textbf{Compressed Timelines}\\100-day cutoffs};
+\node[stage, right=of trigger] (c1) {\textbf{1. Algorithmic Cost}\\Costlier algorithms};
+\node[shock, right=of c1] (c2) {\textbf{2. Offload Cliff}\\Hardware bypassed};
+\node[shock, right=of c2] (c3) {\textbf{3. Layer Migration}\\Work moves to software};
+
+% Bottom row: Cleanly spaced quantitative channels
+\path ($(trigger.south)!0.5!(c1.south)$) ++(0,-10mm) coordinate (leftmid);
+\path ($(c2.south)!0.5!(c3.south)$) ++(0,-10mm) coordinate (rightmid);
+
+\node[outcome, anchor=north] (direct) at (leftmid)
+  {\textbf{Direct Energy}\\
+   $\Delta P_{\mathrm{fac}} \propto \Delta C_{\mathrm{add}}\,W_{\mathrm{core}}\cdot\mathrm{PUE}$};
+
+\node[outcome, anchor=north] (indirect) at (rightmid)
+  {\textbf{Capacity Displacement}\\
+   Throughput loss $d \Rightarrow +\frac{d}{1-d}$ power};
+
+% Horizontal stage arrows
+\draw[flow] (trigger) -- (c1);
+\draw[flow] (c1) -- (c2);
+\draw[warnflow] (c2) -- (c3);
+
+% Vertical / orthogonal feeds to channels
+\draw[flow] (c1.south) -- (c1.south |- direct.north);
+\draw[warnflow] (c2.south) -- ++(0,-4.5mm) -| ([xshift=2.15cm]direct.north);
+\draw[warnflow] (c3.south) -- (c3.south |- indirect.north);
+\draw[flow] (direct.east) -- node[above=1.5pt, subnote]{compounding} (indirect.west);
+
+% Branch annotations
+\node[subnote, above=1.5mm of c1] {\textit{Web PKI (R1)}};
+\node[subnote, above=1.5mm of c2] {\textit{AES-256 intact vs.\ replaced}};
+
+\end{tikzpicture}

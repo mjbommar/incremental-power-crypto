@@ -1,0 +1,99 @@
+# ============================================================
+# paper.yaml — single source of truth for this paper.
+# ============================================================
+
+paper:
+  title: "Estimating Incremental Data Center Power Demand from Cryptographic Transitions"
+  subtitle: ""
+  short_title: "Data Center Power Demand from Cryptographic Transitions"
+  date: "December 4, 2026"
+
+authors:
+  - name: "Michael J. Bommarito II"
+    affiliations:
+      - "Bommarito Consulting"
+      - "ALEA Institute"
+      - "Stanford CodeX"
+    email: "michael@bommaritollc.com"
+    corresponding: true
+
+abstract: >-
+  Artificial intelligence is accelerating cryptographic transitions faster than
+  data centers replace hardware, yet national electricity forecasts omit the
+  power cost of cryptographic changes. Most encrypted traffic today relies on
+  built-in hardware circuits, most notably for the bulk-encryption standard
+  AES, inside CPUs, network cards, firewalls, and switches. Retiring a
+  hardware-accelerated algorithm before equipment refreshes pushes that work
+  onto slower, power-hungry software. To size this risk across both connection
+  handshakes and bulk encryption, we build an open before-and-after fleet power
+  model calibrated with vendor hardware specifications and reproducible
+  benchmarks across thirteen x86 and ARM devices. As of December 2026,
+  post-quantum and web-certificate updates target handshakes and signatures
+  while leaving bulk AES intact. In our illustrative scenarios, they raise
+  facility power use by a median of 0.09% for server signing, or 0.15% in a
+  separate case where they disrupt hardware acceleration. At 500 terawatt-hours
+  of U.S. data center electricity use and $70 per megawatt-hour, those medians
+  translate to roughly 0.05 to 0.09 gigawatts, or $30 to $55 million per year.
+  By contrast, a future bulk-encryption transition (from cryptanalysis, mode
+  retirement, or policy mandates) that raised U.S. data center electricity use
+  by 1% to 5% would require 0.6 to 2.9 gigawatts of continuous power and
+  $350 million to $1.75 billion per year.
+
+classification:
+  keywords:
+    - "data center power demand"
+    - "cryptographic transitions"
+    - "post-quantum cryptography"
+    - "hardware offload"
+    - "cryptographic agility"
+    - "grid load forecasting"
+  jel: ["Q41", "Q47", "L86", "O33"]
+  msc: []
+  arxiv_primary: "cs.CR"
+  arxiv_cross: ["cs.DC", "econ.GN"]
+
+venue:
+  target: "arxiv"
+  series: ""
+  license: "cc-by-4.0"
+  ssrn:
+    prior_subtitle: ""
+    related: []
+    networks:
+      - "Cybersecurity & Privacy Law eJournal"
+      - "Energy Economics eJournal"
+      - "Information Systems & Economics eJournal"
+
+typography:
+  engine: "pdflatex"
+  font_profile: "libertinus"
+  base_size: 10
+  paper_size: "letter"
+  linespacing: "single"
+  twocolumn: false
+  title_background: ""
+
+citations:
+  system: "natbib"
+  style: "numeric"
+  bibliography_title: "References"
+  sort: true
+
+modules:
+  boxes: true
+  code: false
+  algorithms: false
+  siunitx: true
+
+disclosure:
+  ai_used: true
+  ai_statement: >-
+    Portions of this work were prepared with assistance from large language models.
+    The author is solely responsible for all content, including any errors or omissions.
+  funding: "None to declare"
+  competing_interests: "None to declare"
+  data_availability: >-
+    Full hardware inventories, command-line benchmark parameters, raw per-device
+    results, pure-Python model code, and replication instructions are provided in
+    the online Technical Supplement at
+    https://github.com/mjbommar/incremental-power-crypto.

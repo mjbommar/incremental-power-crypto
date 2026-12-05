@@ -1,0 +1,62 @@
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=5mm and 5.5mm,
+  ms/.style={
+    rectangle, rounded corners=2pt, draw=fig-accent-dark, thick,
+    fill=fig-fill, text=fig-ink, align=center,
+    minimum width=3.05cm, minimum height=1.5cm, inner sep=5pt
+  },
+  cutoff/.style={
+    rectangle, rounded corners=2pt, draw=amber-800, thick,
+    fill=amber-50, text=fig-ink, align=center,
+    minimum width=3.15cm, minimum height=1.5cm, inner sep=5pt
+  },
+  datelbl/.style={
+    font=\scriptsize\bfseries, text=fig-accent-dark, text height=1.6ex, text depth=0.4ex
+  },
+  warndate/.style={
+    font=\scriptsize\bfseries, text=amber-800, text height=1.6ex, text depth=0.4ex
+  },
+  subnote/.style={
+    font=\scriptsize, text=fig-muted, align=center
+  },
+  arrow/.style={-{Stealth[length=2.2mm]}, thick, draw=fig-accent-dark},
+  warnarrow/.style={-{Stealth[length=2.2mm]}, thick, draw=amber-800}
+]
+
+% Top row: 4 chronological milestones
+\node[ms] (m1) {\textbf{NIST PQC Standards}\\Keys \& sigs finalized;\\AES unchanged};
+\node[ms, right=of m1] (m2) {\textbf{Compact Web Certs}\\Merkle Tree Cert\\roadmap};
+\node[ms, right=of m2] (m3) {\textbf{Coordinated Sprint}\\NSA, Chrome, Let's\\Encrypt \& coalition};
+\node[cutoff, right=of m3] (m4) {\textbf{$\sim$100-Day Cutoff}\\Chrome drops legacy\\P-256 CA chains};
+
+% Date headers above each milestone
+\node[datelbl, above=2mm of m1] {Aug 2024};
+\node[datelbl, above=2mm of m2] {Feb 2026};
+\node[datelbl, above=2mm of m3] {Dec 2--3, 2026};
+\node[warndate, above=2mm of m4] {Mar 15, 2027};
+
+% Connecting arrows
+\draw[arrow] (m1) -- (m2);
+\draw[arrow] (m2) -- (m3);
+\draw[warnarrow] (m3) -- (m4);
+
+% Scope brackets underneath top row
+\draw[draw=fig-muted, line width=0.6pt]
+  ([yshift=-4.5mm]m1.south west) -- ([yshift=-4.5mm]m4.south east);
+
+% Bottom comparison bar: 5-10 year hardware refresh cycle vs ~100-day enforcement window
+\fill[gray-100, draw=fig-accent-dark, rounded corners=1.5pt, line width=0.7pt]
+  ([yshift=-14.5mm]m1.south west) rectangle ([yshift=-8.5mm]m4.south east);
+\node[font=\scriptsize\bfseries, text=fig-ink] at
+  ($([yshift=-11.5mm]m1.south west)!0.5!([yshift=-11.5mm]m3.south east)$)
+  {Hardware Refresh Cycle: 5--10 Years (ASICs, SmartNICs, Switches)};
+
+% Highlighted ~100-day window overlaid on the right end of the bar
+\fill[amber-50, draw=amber-800, rounded corners=1.5pt, line width=0.9pt]
+  ([yshift=-14.5mm]m3.south east) rectangle ([yshift=-8.5mm]m4.south east);
+\node[font=\scriptsize\bfseries, text=amber-800] at
+  ($([yshift=-11.5mm]m3.south east)!0.5!([yshift=-11.5mm]m4.south east)$)
+  {$\sim$100-day window};
+
+\end{tikzpicture}

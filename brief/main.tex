@@ -1,0 +1,362 @@
+%% ============================================================
+%% brief/main.tex — Accessible Policy & Industry Brief Edition
+%%
+%% Shorter (~20-25% leaner) and plain-English companion to the
+%% full technical letter (incremental-power-crypto.pdf).
+%% Reuses the exact auto-generated macros (numbers.tex),
+%% publication figures, and verified bibliography so both
+%% editions stay 100% numerically synchronized.
+%% ============================================================
+
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[american]{babel}
+\usepackage{csquotes}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage[nobottomtitles*]{titlesec}
+\usepackage[bottom]{footmisc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xspace}
+\usepackage[most]{tcolorbox}
+\usepackage[labelfont=bf,font=small,skip=6pt]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage{libertinus}
+\usepackage[varqu,varl,scale=0.95]{zi4}
+\usepackage{microtype}
+\usepackage[
+  colorlinks=true,
+  linkcolor=pt-primary,
+  citecolor=pt-primary,
+  urlcolor=pt-primary,
+  pdfauthor={Michael J. Bommarito II},
+  pdftitle={Estimating Incremental Data Center Power Demand from Cryptographic Transitions (Accessible Brief)}
+]{hyperref}
+\usepackage[nameinlink,noabbrev,capitalise]{cleveref}
+
+\graphicspath{{../latex/figures/}}
+
+% Palette matching the technical paper
+\definecolor{pt-primary}{HTML}{1E3A5F}
+\definecolor{pt-accent}{HTML}{B45309}
+\definecolor{pt-muted}{HTML}{525252}
+\definecolor{pt-rule}{HTML}{CBD5E1}
+\definecolor{pt-boxbg}{HTML}{F8FAFC}
+\definecolor{pt-warnbg}{HTML}{FFFBEB}
+
+% Shared auto-generated numeric macros (single source of truth)
+\input{../latex/preamble/numbers}
+
+% Semantic helpers
+\newcommand{\keyterm}[1]{\textbf{\color{pt-primary}#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+% Clean section formatting
+\titleformat{\section}
+  {\normalfont\large\sffamily\bfseries\color{pt-primary}}
+  {\thesection}{0.6em}{}[{\color{pt-rule}\titlerule[0.6pt]}]
+\titleformat{\subsection}
+  {\normalfont\normalsize\sffamily\bfseries\color{pt-primary}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.2\baselineskip}{0.5\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.9\baselineskip}{0.3\baselineskip}
+\renewcommand{\bottomtitlespace}{0.08\textheight}
+
+% Running headers
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\color{pt-muted}\footnotesize Data Center Power Demand from Cryptographic Transitions (Accessible Brief)}
+\fancyhead[R]{\color{pt-muted}\footnotesize\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\color{pt-muted}\footnotesize\thepage}}
+
+% Callout boxes
+\newtcolorbox{takeaway}[1][]{
+  colback=pt-boxbg, colframe=pt-primary, coltitle=pt-primary,
+  fonttitle=\sffamily\bfseries\small,
+  boxrule=0pt, leftrule=2.5pt, arc=1pt,
+  left=9pt, right=9pt, top=6pt, bottom=6pt,
+  attach title to upper={\par\vspace{3pt}},
+  #1
+}
+\newtcolorbox{cautionbox}[1][]{
+  colback=pt-warnbg, colframe=pt-accent, coltitle=pt-accent,
+  fonttitle=\sffamily\bfseries\small,
+  boxrule=0pt, leftrule=2.5pt, arc=1pt,
+  left=9pt, right=9pt, top=6pt, bottom=6pt,
+  attach title to upper={\par\vspace{3pt}},
+  #1
+}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\tolerance=1500
+\emergencystretch=1.5em
+\renewcommand{\bibfont}{\footnotesize}
+\setlength{\bibsep}{2pt plus 1pt minus 1pt}
+
+\begin{document}
+\thispagestyle{plain}
+
+% ==================== TITLE BLOCK ====================
+\begin{center}
+  {\LARGE\sffamily\bfseries\color{pt-primary}
+    Estimating Incremental Data Center Power Demand from Cryptographic Transitions\par}
+  \vspace{0.35em}
+  {\normalsize\sffamily\color{pt-muted}
+    Accessible Policy \& Industry Brief\par}
+  \vspace{0.7em}
+  {\large Michael J. Bommarito II\footnote{Corresponding author: \texttt{michael.bommarito@gmail.com}. This brief is a shorter, plain-English companion to the full technical paper (\texttt{incremental-power-crypto.pdf}) and open replication package at \url{https://github.com/mjbommar/incremental-power-crypto}. Portions of this work were prepared with assistance from large language models; the author is solely responsible for all content, including any errors or omissions.}\par}
+  \vspace{0.15em}
+  {\small\color{pt-muted} Bommarito Consulting \quad\textperiodcentered\quad December 4, 2026\par}
+\end{center}
+
+\vspace{0.5em}
+\begin{takeaway}[title={Executive Summary: The One-Minute Bottom Line}]
+Internet encryption is being upgraded faster than data centers replace their hardware—highlighted in December 2026 by urgent U.S. post-quantum security guidance and a 100-day browser deadline to retire legacy web certificate chains.
+National electricity forecasts track the growth of AI servers and cooling, but they do not measure how emergency encryption changes affect power bills.
+
+\vspace{0.3em}
+\textbf{What does this mean in gigawatts and dollars?}
+At a 500\,TWh/yr U.S. data center baseline and \$70/MWh wholesale electricity:
+\begin{itemize}[leftmargin=1.3em, itemsep=0.15em, topsep=0.25em]
+  \item \textbf{Today's 2026--2027 security updates are tiny for the power grid:} because they change digital signatures and key exchange while keeping hardware-accelerated bulk encryption (AES) intact, they imply \textbf{under 0.1\,GW and roughly \$30--\$55 million/yr} nationally (median \mcOneMed to \mcTwoMed on conventional cloud servers).
+  \item \textbf{A future bulk-encryption disruption would be material:} if a future security mandate ever forced data centers off AES onto software that bypasses specialized chips, a 1--5\% fleet-weighted power increase would add \textbf{0.6--2.9\,GW of continuous load and \$350 million--\$1.75 billion/yr} in electricity—without delivering any extra computing work.
+\end{itemize}
+\end{takeaway}
+
+% ==================== SECTION 1 ====================
+\section{Why Encryption Upgrades Can Move Electricity Demand}
+\label{sec:intro}
+
+Data centers already consume a fast-growing share of U.S. electricity—176\,TWh in 2023 (4.4\% of national power), projected by Lawrence Berkeley National Laboratory (LBNL) to reach 325--580\,TWh by 2028 and 649\,TWh by 2030 \citep{shehabi2024lbnl,smith2026lbnl}.
+Forecasts focus on server shipments, AI training clusters, and cooling efficiency, but overlook a quieter mechanism: \keyterm{cryptographic transitions}.
+
+Every secure web connection relies on two distinct kinds of math:
+\begin{enumerate}[leftmargin=1.4em, itemsep=0.15em, topsep=0.25em]
+  \item \textbf{Handshakes (asymmetric cryptography):} checking digital certificates and agreeing on a shared secret key at the start of a connection—like checking a passport at a border gate.
+  \item \textbf{Bulk encryption (symmetric cryptography):} scrambling the continuous stream of data that follows—like locking every shipping container on the train. Today, almost all internet and storage traffic uses one standard called \textbf{AES} (Advanced Encryption Standard).
+\end{enumerate}
+
+Historically, cryptographic standards changed every 10 to 20 years—slowly enough for chipmakers to build new algorithms into silicon during normal 5-to-10-year server and network upgrades.
+That timeline is now compressing under quantum-computing risk, ``harvest now, decrypt later'' interception, and faster cryptanalysis.
+
+In December 2026, three back-to-back announcements showed how fast transitions can move (\cref{tab:brief_timeline}).
+On December~2, the U.S. \citet{nsa2026advisory} urged immediate migration to post-quantum cryptography (shortly before CNSA~2.0's January~2027 milestone for new national-security acquisitions \citep{nsa2022cnsa20}), and a nine-company tech coalition backed rapid adoption of NIST's new standards \citep{industry2026joint}.
+On December~3, Google Chrome \citep{chrome2026p256} announced a \textbf{March~15, 2027} ($\sim$100-day) cutoff for legacy P-256 certificate-authority (CA) keys while encouraging website operators to move server keys off P-256; the same day, Let's Encrypt \citep{letsencrypt2026crypto} accelerated its post-quantum certificate work (aiming for early February 2027) and recommended larger P-384 and RSA-3072 keys for automated clients.
+
+\begin{table}[t]
+\centering
+\caption{Key post-quantum and web-security milestones, 2024--2027.}
+\label{tab:brief_timeline}
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{6.0cm}@{}}
+\toprule
+\textbf{Date} & \textbf{What happened} & \textbf{Why it matters for power demand} \\
+\midrule
+Aug 2024 & NIST finalizes post-quantum standards ML-KEM and ML-DSA \citep{nist2024fips203,nist2024fips204} & Replaces handshake math only; leaves AES bulk encryption unchanged. \\
+Feb 2026 & Chrome launches Merkle Tree Certificate (MTC) roadmap \citep{chrome2026mtc} & Keeps post-quantum web certificates compact during TLS handshakes. \\
+Dec 1--2, 2026 & UK NCSC \citep{ncsc2026statement} \& NIST \citep{nist2026statement} reaffirm new standards; NSA urges immediate PQC start \citep{nsa2026advisory}; nine-firm coalition backs migration \citep{industry2026joint} & Speeds up handshake upgrades while CNSA~2.0 keeps AES-256 for bulk traffic \citep{nsa2022cnsa20}. \\
+Dec 3, 2026 & Chrome sets \textbf{March~15, 2027} ($\sim$100-day) cutoff for legacy P-256 CA keys \citep{chrome2026p256}; Let's Encrypt aims for Feb~2027 MTCs and recommends P-384/RSA-3072 \citep{letsencrypt2026crypto} & Shows industry-wide security deprecation can be mandated in a single quarter, far faster than 5--10 year hardware cycles. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Crucially, the 2026--2027 sprint only touches \emph{handshakes}—not AES bulk encryption.
+Moreover, Chrome's mandatory cutoff applies to certificate-authority keys (signed once when a certificate is issued, adding negligible recurring server load), while upgrading website server keys is recommended rather than forced.
+Even moving from P-256 to P-384 is an interim classical hardening step while post-quantum certificates roll out.
+Yet a 100-day browser cutoff highlights an important lesson for energy planners: if a future vulnerability ever forced a similar quarter-scale exit from \textbf{AES}, deployed networking and storage chips could not be patched overnight.
+
+% ==================== SECTION 2 ====================
+\section{The Hardware Cliff: Why Chips Matter More Than Math}
+\label{sec:cliff}
+
+To handle terabits of encrypted traffic without melting servers, modern data centers hardwire AES into dedicated silicon—an ``express lane'' built into CPUs, firewalls, network cards (SmartNICs), switches, and self-encrypting hard drives (\cref{tab:brief_hw}).
+A general-purpose server CPU can run a new cipher via a software update using general vector instructions, albeit more slowly.
+Fixed-function network appliances and switches cannot: if traffic negotiates an encryption method that the chip does not recognize, packets spill off the express lane onto ordinary CPU cores.
+
+\begin{table}[t]
+\centering
+\caption{Where AES is hardwired into today's data centers—and what happens if traffic switches off AES.}
+\label{tab:brief_hw}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{6.0cm}@{}}
+\toprule
+\textbf{Equipment layer} & \textbf{Built-in acceleration} & \textbf{What happens under a non-AES cipher} \\
+\midrule
+Server CPUs \citep{gueron2010aesni} & Dedicated AES instructions & Lose AES speedup, but retain fast general vector (SIMD) fallback. \\
+FortiGate firewalls \citep{fortinet2026offload} & Hardware ASIC offload for AES tunnels & Vendor docs show ChaCha20 and ARIA tunnels fall back to software CPU execution. \\
+NVIDIA SmartNICs / DPUs \citep{nvidia2026doca} & Inline hardware AES-GCM offload & Non-AES traffic loses inline hardware offload and moves to software cores. \\
+Cisco 400G switches \citep{cisco2025nexus} & Wire-rate AES link encryption (12.8\,Tbps) & Link-layer encryption strands; protection shifts onto host servers or gateways. \\
+Cloud stacks \citep{google2026crypto} & Hardware-assisted AES in transit \& at rest & Leaving AES requires separate software remediation for network and storage tiers. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One concrete example illustrates the scale of that express lane.
+A single rack-unit Cisco Nexus 9332D-H2R switch encrypts up to 12.8\,Tbps of unidirectional link traffic in dedicated silicon \citep{cisco2025nexus}.
+At a typical 20\% average utilization (2.56\,Tbps), doing that same single-direction encryption in server CPUs takes roughly 51 cores (307\,W at 6\,W/core) with fast hardware AES, 171 cores (1.0\,kW) with a CPU-friendly backup cipher (ChaCha20), and 1,280 cores (7.7\,kW) in unaccelerated software—before counting server chassis, memory, or cooling.
+
+To ground our model across real hardware rather than a single processor, we ran a reproducible open benchmark across \textbf{13 devices}: \fleetNodes Linux x86 hosts spanning five Intel and AMD chip generations plus \webNodes ARM mobile clients (two Android smartphones and one Apple Silicon iPad; full hardware specs in the online Technical Supplement).
+\Cref{fig:brief_bench} summarizes the three plain-English takeaways:
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.90\linewidth,
+    alt={Two-panel 10-node x86 benchmark comparing bulk encryption throughput and asymmetric handshake latency.}]{microbenchmark}
+  \caption{Reproducible single-core benchmark across \fleetNodes Linux x86 hosts (hardware inventory in the online Technical Supplement). \textbf{(a)} Hardware AES throughput vs.\ vectorized ChaCha20 and software AES (with AES-specific CPU instructions selectively disabled). \textbf{(b)} Time per handshake operation (log scale): new post-quantum key exchange (ML-KEM-768) is as fast as today's X25519, while stronger signatures take longer per signature.}
+  \label{fig:brief_bench}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=0.25em, topsep=0.25em]
+  \item \textbf{Dedicated AES silicon delivers a 14--34$\times$ speedup over plain software:} hardware AES climbs from 3.1\,GB/s per core on older Xeons to 12.7\,GB/s on AMD Zen~4. Because software AES also speeds up on newer chips, a wider ratio does not automatically mean higher watts per gigabyte—but it highlights how heavily modern systems lean on dedicated AES circuits.
+  \item \textbf{A modern CPU-friendly backup cipher is surprisingly efficient:} switching from hardware AES to ChaCha20-Poly1305 costs only \fleetChachaRange in CPU time across all \fleetNodes x86 machines, because ChaCha20 uses general vector units that every modern CPU already has.
+  \item \textbf{Stronger handshake signatures are slower per signature, yet minor per building:} post-quantum key exchange (ML-KEM-768) matches or beats today's X25519, while moving off P-256 signatures raises per-signature time by \fleetPthreeEightFourRange (P-384), \fleetMldsaRange (ML-DSA-65), or \fleetRsaThreeKRange (RSA-3072) on x86—and \webPthreeEightFourRange to \webRsaThreeKRange on ARM mobile devices. Because a server signs only once per full connection rather than once per gigabyte, handshake math rarely drives facility electricity.
+\end{itemize}
+
+% ==================== SECTION 3 ====================
+\section{How Much Power Does a Transition Actually Add?}
+\label{sec:model}
+
+A common mistake is assuming that if a data center switches encryption methods, \emph{all} of the replacement CPU work is new electricity.
+In reality, traffic that is already encrypted on host CPUs simply swaps one algorithm for another—so we must subtract the baseline AES work that disappears.
+Only traffic knocked \emph{off} fixed-function network or storage chips adds 100\% new CPU load (\cref{fig:brief_channels}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.88\linewidth,
+    alt={Flow diagram linking compressed timelines to algorithmic cost, hardware offload cliff, layer migration, direct CPU power, and capacity displacement.}]{shock-channels}
+  \caption{How an accelerated encryption change turns into higher power bills. Today's handshake upgrades stay in Stage~1 (tiny power impact). Breaking compatibility with AES chips triggers Stages~2 and~3, adding direct CPU power and potentially slowing servers enough to require extra hardware.}
+  \label{fig:brief_channels}
+\end{figure}
+
+In plain terms, our open Python model calculates extra busy server cores as:
+\begin{equation}
+\label{eq:brief_net}
+\begin{aligned}
+\text{Extra Cores}
+\;&=\;
+\underbrace{\text{Traffic losing chip offload} \times \text{New CPU cost}}_{\text{full software fallback}}
+\;+\;
+\underbrace{\text{Host-encrypted traffic} \times (\text{New} - \text{Old CPU cost})}_{\text{net CPU swap}} \\
+&\quad+\;
+\underbrace{\text{Handshakes} \times \text{Extra signing time}}_{\text{asymmetric overhead}}.
+\end{aligned}
+\end{equation}
+Multiplying extra busy cores by effective watts per busy core ($W_{\mathrm{core}}$) and facility cooling overhead (PUE) gives incremental megawatts.
+When expressed as a percentage of total building power, PUE cancels out under proportional cooling.
+We also track a separate \keyterm{capacity-displacement} boundary: if heavy software encryption stalls server throughput by 10\% (for example, starving GPUs or breaking zero-copy networking), keeping delivered output constant requires $1/(1-0.10) - 1 = \capLossTen$ more servers—or \capJointTenTen if per-server power also rises 10\%.
+
+We test four regimes on a representative \baseFacMW\,MW conventional cloud facility (\nServers servers at \baseServerW\,W each, \baseItMW\,MW total IT load, $\mathrm{PUE}=\basePUE$, \baseAggTrafficTbps\,Tbps aggregate traffic), running \mcDraws seeded Monte Carlo draws over production-derated speeds (\cref{tab:brief_regimes} and \cref{fig:brief_grid}).
+These ranges are \emph{conditional scenario percentiles} under our stated inputs, not statistical forecasts across all real-world buildings.
+
+\begin{table}[t]
+\centering
+\caption{Four transition regimes on a \baseFacMW\,MW conventional cloud data center (\mcDraws draws; capacity displacement excluded).}
+\label{tab:brief_regimes}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{5.5cm}rr@{}}
+\toprule
+\textbf{Scenario regime} & \textbf{Plain-English description} & \textbf{Median power} & \textbf{P10--P90 range} \\
+\midrule
+R1: Endpoint signing shift & Website servers move off P-256 to P-384 / ML-DSA / RSA-3072; AES bulk chips stay active & \textbf{\mcOneMed} & \mcOneRange \\
+R2: Partial offload hiccup & 10--45\% of traffic falls off NIC/firewall chips onto host CPU AES-NI/VAES & \textbf{\mcTwoMed} & \mcTwoRange \\
+R3: Vectorized cipher swap & Broad move off AES to CPU-friendly ChaCha20 (net of displaced host AES work) & \textbf{\mcThreeMed} & \mcThreeRange \\
+R4: Unaccelerated stress test & Illustrative worst case: bulk traffic loses both chip offload \emph{and} fast CPU vector paths & \textbf{\mcFourMed} & \mcFourRange \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.90\linewidth,
+    alt={Two-panel chart showing scenario-input power premiums across four regimes and conditional U.S. grid load in gigawatts.}]{scenarios-grid}
+  \caption{\textbf{(a)} Facility power premium across our four regimes (log scale: P10--P90 whiskers, middle 50\% boxes, medians as diamonds, modal points as open circles). \textbf{(b)} National U.S. annual-average power (GW) and energy (TWh/yr) versus fleet-weighted percentage increase across LBNL's 2028--2030 projections \citep{shehabi2024lbnl,smith2026lbnl}.}
+  \label{fig:brief_grid}
+\end{figure}
+
+\begin{cautionbox}[title={Current Policy vs.\ Stress Tests}]
+Today's December 2026 NSA, Chrome, Let's Encrypt, NIST, and UK NCSC announcements all leave AES-256 bulk encryption intact \citep{nsa2022cnsa20,nsa2026advisory,chrome2026p256,letsencrypt2026crypto,nist2026statement,ncsc2026statement}.
+Regimes R3 and R4 are \emph{what-if stress tests}, not forecasts implied by current rules.
+\end{cautionbox}
+
+\subsection*{Translating Percentages to U.S. Gigawatts and Dollars}
+
+Not every data center responds the same way.
+LBNL's 2030 Reference Case (649\,TWh) projects that AI servers alone represent 55\% of U.S. data center electricity, with the rest spanning conventional servers plus shared networking, storage, and cooling \citep{smith2026lbnl}.
+Facility exposure varies sharply by mission:
+\begin{itemize}[leftmargin=1.4em, itemsep=0.15em, topsep=0.25em]
+  \item \textbf{AI training clusters (low direct, indirect stall risk):} spend most power on GPU math, not bulk encryption, but suffer if CPU bottlenecks starve accelerators.
+  \item \textbf{General cloud \& AI API tiers (moderate--high):} exposed to handshake volume, SmartNIC offload loss, and storage encryption.
+  \item \textbf{Firewalls, VPNs, and edge CDNs (severe):} encryption-heavy appliances with hardwired ASIC cliffs.
+  \item \textbf{Object storage (high if AES fails):} faces both ongoing CPU encryption and a one-time exabyte re-encryption pulse.
+\end{itemize}
+
+Because of that mix, national grid impact depends on the \emph{fleet-weighted} average premium across all U.S. facilities (\cref{tab:brief_us}).
+At a 500\,TWh/yr intermediate U.S. baseline and \$70/MWh wholesale power, \textbf{every 1\% fleet-weighted increase adds \usOnePctGW\,GW of continuous load (\usOnePctTWh\,TWh/yr, or \$\usOnePctCostM\,M/yr)}.
+Even if today's 0.09--0.15\% cloud handshake impact applied uniformly across the entire 500\,TWh/yr fleet, it would remain under 0.1\,GW and roughly \$30--\$55\,M/yr.
+By contrast, a hypothetical 1.9\% national premium (say, a 4.2\% stress-test premium hitting 45\% of U.S. load) would add $\sim$1.1\,GW and \$665\,M/yr; a broader 5\% shock would add \mbox{\usFivePctGW\,GW} (nearly \usFivePctLoads typical 100\,MW data centers) and \mbox{\$\usFivePctCostB\,B/yr}.
+
+\begin{table}[t]
+\centering
+\caption{What a fleet-weighted U.S. data center power premium costs at a 500\,TWh/yr baseline (\$70/MWh wholesale power).}
+\label{tab:brief_us}
+\footnotesize
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\textbf{Fleet-weighted} & \textbf{Extra electricity} & \textbf{Continuous power} & \textbf{Equivalent 100\,MW} & \textbf{Wholesale cost} \\
+\textbf{premium (\%)} & \textbf{(TWh/yr)} & \textbf{(avg.\ GW)} & \textbf{data centers} & \textbf{(\$B/yr)} \\
+\midrule
+0.5 & \usHalfPctTWh & \usHalfPctGW & 2.9 & 0.18 \\
+1.0 & \usOnePctTWh & \usOnePctGW & 5.7 & 0.35 \\
+2.0 & \usTwoPctTWh & \usTwoPctGW & 11.4 & 0.70 \\
+5.0 & \usFivePctTWh & \usFivePctGW & \usFivePctLoads & \usFivePctCostB \\
+10.0 & \usTenPctTWh & \usTenPctGW & 57.1 & 3.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================== SECTION 4 ====================
+\section{What Needs Measurement Next—and Three Takeaways}
+\label{sec:conclusion}
+
+Our numbers come from a static model and single-core lab speed tests, not wall-plug meters on production data centers.
+Several caveats apply: real servers have idle chassis draw, turbo limits, and unmeasured idle-chip power savings (we conservatively set bypassed-chip savings to zero); traffic and handshake bursts are sampled independently rather than correlated; and our scenarios assume operators preserve full application speed rather than letting latency slip.
+Closing the gap between conditional bounds and grid-grade forecasts requires metered wall-socket tests (\emph{joules per gigabyte} and \emph{joules per handshake}) across four priorities: (1)~modern Xeon/EPYC/ARM servers comparing AES against ChaCha20 and software fallback, (2)~SmartNICs/DPUs with inline offload on vs.\ off, (3)~ASIC firewalls switching an IPsec tunnel from AES-GCM to ChaCha20, and (4)~self-encrypting drives versus host-side storage encryption.
+
+\subsection*{Three Takeaways for Policymakers, Grid Planners, and Operators}
+
+\begin{enumerate}[leftmargin=1.4em, itemsep=0.3em, topsep=0.25em]
+  \item \textbf{Today's post-quantum and Web PKI sprint is an IT engineering rush, not an electricity crisis.}
+  Chrome's 100-day cutoff hits certificate-authority keys (signed once at issuance), and even broad server-key upgrades keep AES-256 intact—adding under 0.1\,GW and roughly \$30--\$55\,M/yr nationally under our conventional-cloud assumptions.
+
+  \item \textbf{Even leaving AES for a CPU-friendly cipher stays modest—provided CPUs retain vector speed.}
+  Once displaced baseline AES work is subtracted, our central 80\% interval for vectorized ChaCha20 substitution is \mcThreeRange (median \mcThreeMed, or $\sim$0.2\,GW at 500\,TWh/yr), though extreme traffic/throughput corners can exceed 1\%.
+  Multi-percent bills (0.6--2.9\,GW; \$350\,M--\$1.75\,B/yr) arise under unaccelerated bulk-software fallback or when throughput bottlenecks stall cluster capacity.
+
+  \item \textbf{Fixed-function network and storage silicon—not host CPUs—is the real stranding risk.}
+  Because firewalls, SmartNICs, and terabit switches hardwire AES without a software upgrade path, building programmable cryptographic hardware (flexible DPUs, FPGAs, and broader CPU vector extensions) is an energy-efficiency hedge as well as a security investment against future quarter-scale deprecation deadlines.
+\end{enumerate}
+
+\section*{Disclosures and companion technical paper}
+\begin{description}[leftmargin=0pt, itemsep=0.2em, font=\normalfont\bfseries\color{pt-primary}]
+  \item[Full technical paper \& code.] The complete technical version (\texttt{incremental-power-crypto.pdf}), pure-Python model, unit tests, 13-device benchmark scripts, and raw data are publicly available at \url{https://github.com/mjbommar/incremental-power-crypto}.
+  \item[Funding and competing interests.] None to declare.
+  \item[AI assistance.] Portions of this work were prepared with assistance from large language models. The author is solely responsible for all content, including any errors or omissions.
+\end{description}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

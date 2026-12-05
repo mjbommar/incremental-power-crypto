@@ -1,0 +1,86 @@
+\section{Scenario Results and U.S. Scaling}
+\label{sec:scenarios}
+
+\Cref{fig:scenarios_grid} (panel~a) displays the resulting percentiles across \mcDraws Monte Carlo draws under the independent scenario-input distributions in \cref{tab:scenario_spec}.\footnote{The RNG seed and replication code are in the online Technical Supplement.}
+These ranges are \emph{percentiles under the specified scenario-input distributions}, not empirical confidence intervals across real-world facilities.
+They exclude capacity displacement (\cref{eq:capacity}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth,
+    alt={Two-panel chart showing Monte Carlo scenario-input percentiles across four cryptographic transition regimes and conditional U.S. annual-average GW scaling across LBNL baselines.}]{scenarios-grid}
+  \caption{Reproducible scenario-input percentiles and conditional U.S. scaling (\mcDraws draws per regime; \cref{eq:capacity} excluded). \textbf{(a)} Facility power premium (\%, log scale) showing P10--P90 whiskers, interquartile boxes, medians (diamonds), and deterministic modal points from \cref{tab:scenario_spec} (open circles). \textbf{(b)} Conditional annual-average equivalent U.S. load (GW, left axis) and energy (TWh/yr, right axis) versus fleet-weighted national premium across LBNL 2028--2030 baselines \citep{shehabi2024lbnl,smith2026lbnl}.}
+  \label{fig:scenarios_grid}
+\end{figure}
+
+Because the key linear inputs ($B$, $H$, $\Delta t_{\mathrm{hs}}$, and $W_{\mathrm{core}}$) are right-skewed, plugging the single most likely value of every input into \cref{eq:cores,eq:power} understates the distribution's center: the modal points in R1--R3 sit below their Monte Carlo medians, near the lower quartile.
+
+Under \textbf{R1} (endpoint-signing migration, $f_{\mathrm{off}} = f_{\mathrm{cpu}} = 0$), all incremental cores come from full-handshake signing: facility power rises by a median of \mcOneMed (10th--90th percentile, P10--P90: \mcOneRange; mode \scOnePct).
+\textbf{R2} tests a conditional compatibility disruption in which 10--45\% of traffic falls off network-card or firewall offload silicon onto host CPUs still running hardware AES, even though handshake upgrades do not inherently disable bulk offload.
+The median premium rises to \mcTwoMed (P10--P90: \mcTwoRange; mode \scTwoPct).
+
+\textbf{R3} models broad vectorized substitution, subtracting baseline host CPU AES work via \cref{eq:cores} and derating our \fleetNodes-node backup-cipher benchmarks to an illustrative 8--24\,Gbps/core.
+The median reaches \mcThreeMed (P10--P90: \mcThreeRange; mode \scThreePct), with roughly 70\% of the added load from bulk traffic, though extreme input combinations in \cref{tab:scenario_spec} can exceed 1\%.
+Only \textbf{R4}, an illustrative stress test in which traffic drops to software fallback without dedicated AES instructions, pushes the central distribution into multi-percent territory.
+Derating our testbed's \fleetAesSwGbpsRange\,Gbps/core disabled-AES speeds to 1.0--3.0\,Gbps/core across 1.0--2.0 effective passes yields a median premium of \mcFourMed (P10--P90: \mcFourRange; mode \scFourPct), adding roughly two busy cores per server with over 95\% of the load from bulk traffic.
+Within these input ranges, the two inputs that matter most in R3 are per-server network traffic, with Spearman rank correlation $\rho = \mcThreeSpearmanTraf$, and replacement software throughput, with $\rho = \mcThreeSpearmanTput$.
+Regimes R3 and R4 are conditional stress tests, not forecasts implied by current guidance, which retains hardware-accelerated AES for bulk traffic \citep{nsa2022cnsa20}.
+
+Translating facility-level premiums to U.S. electricity-market scale requires explicit fleet weighting rather than applying a conventional-cloud percentage uniformly across all facilities:
+\begin{equation}
+\label{eq:national}
+\Delta E_{\mathrm{US}} \;=\; \sum_k E_{k,0}\, a_k\, \delta_k \;+\; E_{\mathrm{migration}}.
+\end{equation}
+Here $E_{k,0}$ is baseline electricity for facility class $k$, $a_k$ is its exposed share during the transition window, and $\delta_k$ is its class-specific premium.
+$E_{\mathrm{migration}}$ captures the unquantified one-time cost of re-encrypting stored data if symmetric storage ciphers change.
+\textbf{In plain terms: for each kind of data center, multiply its electricity use by its exposed share and its percentage premium, add these up, then add the one-time cost of re-encrypting stored data.}
+
+LBNL estimated 2023 U.S. data center load at 176\,TWh, or 4.4\% of national electricity, and projected 325--580\,TWh by 2028 \citep{shehabi2024lbnl}.
+Its 2030 Reference Case is 649\,TWh, or 11.8\% of U.S. electricity, with a 9.5--15.3\% range across scenarios.
+In that case, \textbf{AI servers account for 55\% of total electricity} \citep{smith2026lbnl}.\footnote{The remainder spans conventional servers plus shared storage, networking, cooling, and power infrastructure across both AI and non-AI facilities.}
+Equipment shares do not map 1:1 to facility-class weights, and AI training clusters carry a smaller direct bulk-encryption share (\cref{tab:archetypes}).
+Fleet-level national premiums therefore depend directly on the exposed class weights $a_k$.
+Hypothetically, if exposed conventional-cloud facilities represented 45\% of baseline national electricity, a 4.2\% facility premium would correspond to a $\sim$1.9\% fleet-weighted national premium absent throughput stalls (\cref{eq:capacity}).
+
+\Cref{tab:us_grid} therefore presents conditional scaling for \emph{fleet-weighted} national premiums at a 500\,TWh/yr intermediate baseline between LBNL's 2028 and 2030 ranges.
+\Cref{tab:archetypes} summarizes qualitative exposure by facility type separately, so readers do not conflate rows across the two tables.
+At \$70/MWh, each 1\% fleet-weighted national premium equals \usOnePctTWh~TWh/yr, or \usOnePctGW~GW of \emph{annual-average equivalent load}, and costs \$\usOnePctCostM~M/yr.
+A 5\% fleet-weighted premium equals \usFivePctTWh~TWh/yr, or \usFivePctGW~GW of annual-average load and \$\usFivePctCostB~B/yr; at 649\,TWh it would be \usLbnlThirtyFivePctGW~GW.
+Annual-average equivalent GW spreads the energy evenly across the year.
+It is a useful energy-scale benchmark, not an independent estimate of the peak demand the grid must serve or the generating capacity that must be built.
+
+\begin{table}[t]
+\centering
+\caption{Conditional U.S. scaling at a 500\,TWh/yr reference baseline (\$70/MWh wholesale; 1\,GW avg.\ = 8.76\,TWh/yr).}
+\label{tab:us_grid}
+\footnotesize
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\textbf{National premium (\%)} & \textbf{Energy (TWh/yr)} & \textbf{Avg.\ load (GW)} & \textbf{Cost (\$B/yr)} \\
+\midrule
+0.5 & \usHalfPctTWh & \usHalfPctGW & 0.18 \\
+1.0 & \usOnePctTWh & \usOnePctGW & 0.35 \\
+2.0 & \usTwoPctTWh & \usTwoPctGW & 0.70 \\
+5.0 & \usFivePctTWh & \usFivePctGW & \usFivePctCostB \\
+10.0 & \usTenPctTWh & \usTenPctGW & 3.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Qualitative exposure by facility type (separate from the fleet-weighted averages in \cref{tab:us_grid}).}
+\label{tab:archetypes}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{7.4cm}@{}}
+\toprule
+\textbf{Facility type} & \textbf{Relative exposure} & \textbf{Main channel} \\
+\midrule
+AI training clusters & Low direct / stall risk & Small bulk-crypto share; exposed if host stalls idle GPUs (\cref{eq:capacity}) \\
+AI inference \& APIs & Moderate & High handshake rates; signing overhead and edge offload limits \\
+General cloud compute & Moderate--high & Network-card offload loss plus separate network and storage updates \\
+Object storage & High (if cipher changes) & Host encryption plus one-time re-encryption of stored data \\
+Content delivery, VPN \& firewalls & Severe & Crypto-heavy appliances with fixed-function offload cliffs \\
+\bottomrule
+\end{tabular}
+\end{table}

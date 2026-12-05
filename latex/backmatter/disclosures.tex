@@ -1,0 +1,26 @@
+%% ============================================================
+%% backmatter/disclosures.tex — Disclosures & Limitations section
+%%
+%% Purpose      : the back-matter apparatus SSRN moderators expect and
+%%                arXiv readers appreciate — data availability, funding,
+%%                competing interests, and AI-assistance disclosure — all
+%%                read from generated metadata (paper.yaml disclosure:).
+%%                Printed for SSRN and preprint; omitted for a pure arXiv
+%%                build only if you prefer (kept by default).
+%% Dependencies : generated/metadata.tex (\PaperDataAvail, \PaperFunding,
+%%                \PaperCompeting, \PaperAIStatement, \ifPaperAIUsed).
+%% Provenance   : the us-data-center-opposition "Disclosures and
+%%                Limitations" back matter; SSRN's 2026-06-15 AI-disclosure
+%%                requirement.
+%% ============================================================
+
+\section*{Disclosures}
+\addcontentsline{toc}{section}{Disclosures}
+
+\begin{description}[leftmargin=0pt, itemsep=0.25em,
+                    font=\normalfont\bfseries\color{primary}]
+  \item[Funding and competing interests.] \PaperFunding.
+  \ifPaperAIUsed
+    \item[AI assistance.] \PaperAIStatement
+  \fi
+\end{description}

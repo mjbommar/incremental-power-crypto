@@ -1,0 +1,74 @@
+\section{Hardware Offload Cliffs and Benchmarks}
+\label{sec:cliff}
+
+To see why a bulk-cipher change matters for electricity demand, it helps to understand what ``hardware AES'' means inside a modern data center.
+Because AES has served as the world's workhorse bulk cipher for more than two decades, chipmakers etched specialized AES circuits directly into every modern server CPU \citep{gueron2010aesni}.
+Those dedicated circuits encrypt gigabytes per second on a single processor core for a few watts.
+If AES were retired, a server CPU could still adopt a replacement cipher through a software update.
+One fallback is \term{vectorized software} running a software-friendly backup cipher, which reuses the chip's general-purpose parallel math units and is moderately slower.
+The other is \term{unaccelerated software fallback}, running AES without those dedicated circuits, which is over an order of magnitude slower.
+
+Outside the server CPU, hardware specialization goes even further (\cref{tab:hardware_cliffs}).
+Much of a data center's bulk encryption runs on fixed-function silicon rather than server CPUs.
+Data in flight is encrypted inside firewalls, smart network interface cards (SmartNICs), data processing units (DPUs), and top-of-rack switches; data at rest is encrypted inside self-encrypting storage drives.
+This practice is called \term{hardware offload}.
+These hardwired circuits move terabits of encrypted data per second at negligible electricity cost, but unlike a CPU they cannot be reprogrammed for a new cipher.
+Negotiating an algorithm not supported by that hardware acceleration triggers an \keyterm{algorithm compatibility cliff}, pushing encryption off low-power network chips onto power-hungry host CPUs.
+
+\begin{table}[t]
+\centering
+\caption{Hardware cryptographic offload and fallback behavior across infrastructure layers. Vendor specifications are in the online Technical Supplement.}
+\label{tab:hardware_cliffs}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule
+\textbf{Infrastructure layer} & \textbf{Current hardware offload} & \textbf{Effect of bulk cipher change} \\
+\midrule
+Server CPUs \citep{gueron2010aesni} & Dedicated AES + vector units & Drops to slower vector software \\
+Firewalls \citep{fortinet2026offload} & Fixed-function chip offload & Unsupported ciphers fall back to CPU \\
+SmartNICs / DPUs \citep{nvidia2026doca} & Inline packet AES offload & Shifts to DPU or host CPU cores \\
+Core switches \citep{cisco2025nexus} & Wire-rate link encryption (12.8\,Tbps) & Strands switch silicon; shifts to hosts \\
+Cloud stacks \citep{google2026crypto} & Offloaded transport + storage AES & Separate network \& storage remediation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Vendor documentation confirms that this cliff already exists in production hardware (\cref{tab:hardware_cliffs}).
+Commercial firewalls, SmartNICs, and cloud transport stacks hardwire AES into dedicated offload paths, falling back to software CPU execution for unsupported ciphers \citep{fortinet2026offload,nvidia2026doca,google2026crypto}.
+To see the scale of this cliff, consider a single 1RU top-of-rack switch capable of encrypting up to 12.8\,Tbps of unidirectional traffic at wire rate \citep{cisco2025nexus}.
+At 20\% average link utilization, about 2.6\,Tbps of that traffic is active.
+Moving even a single encryption pass off switch silicon onto host CPUs (at an illustrative 6\,W/core) quickly multiplies the workload: fast hardware AES at 50\,Gbps/core takes roughly 50 cores ($\sim$0.3\,kW), vectorized software at 15\,Gbps/core takes about 170 cores ($\sim$1\,kW), and unaccelerated software at 2\,Gbps/core takes over 1,200 cores (7--8\,kW).\footnote{These core-power figures exclude server chassis, memory bandwidth, and cooling. Replacing both ingress decryption and egress encryption on transit links doubles byte processing while converting link-layer protection into an end-to-end host boundary.}
+
+To calibrate CPU-side transition penalties across hardware generations, we ran a reproducible single-core OpenSSL benchmark across \fleetNodes heterogeneous Linux x86 hosts spanning five Intel and AMD processor generations.
+We corroborated it with browser WebCrypto runs across \webNodes ARM mobile clients: two Android smartphones and one Apple Silicon iPad.
+Each x86 host measures three bulk-encryption paths: hardware AES, ChaCha20 as the vectorized software backup cipher, and software-fallback AES with dedicated AES circuits turned off while general vector units stay active.
+Each also measures handshake key-exchange and signature operations.
+\PaperDataAvail{}
+These laboratory single-core runs are illustrative calibration points, not universal production constants across multi-socket servers and full network stacks.
+\Cref{sec:model} therefore derates the lab speeds to reflect real-world overhead and sweeps wide input ranges.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth,
+    alt={Two-panel 10-node x86 fleet benchmark: bulk encryption throughput across five CPU classes and 10-node latency ranges for KEM and signature algorithms.}]{microbenchmark}
+  \caption{Reproducible OpenSSL single-core cryptographic benchmark across \fleetNodes Linux x86 hosts spanning five processor generations. \textbf{(a)} Bulk 16\,KiB encryption throughput shows newer chips with wider AES circuits derive a larger relative speedup, from 14--16$\times$ on older Xeons to 21--22$\times$ on Meteor/Alder Lake and 33--34$\times$ on Zen~4. \textbf{(b)} Handshake operation latency for key exchange and digital signatures on a log scale; bars show medians and whiskers show the 10-node min--max range.}
+  \label{fig:microbenchmark}
+\end{figure}
+
+Three calibration findings emerge from \cref{fig:microbenchmark}:
+
+First, \textbf{newer CPUs in our testbed derive a larger relative throughput advantage from dedicated AES circuits.}
+Single-core hardware AES spans \fleetAesHwRange~GB/s across our x86 hosts, a roughly fourfold rise across generations that exceeds 100\,Gbps/core on the fastest nodes.
+This pushes the relative hardware-to-software AES ratio to \fleetAesSwRange overall.\footnote{By processor generation in our testbed, the hardware-to-software AES ratio rises from 14.3--16.1$\times$ on pre-VAES Xeons (software AES 215--240\,MB/s) to 20.8--22.4$\times$ on Meteor/Alder Lake and 32.9--33.7$\times$ on Zen~4 (software AES 372--382\,MB/s).}
+Because software AES throughput also rises on newer cores, a larger relative ratio does not by itself imply more added core-seconds per byte, $\frac{1}{T_1} - \frac{1}{T_0}$.
+Turning off hardware AES serves strictly as an \emph{illustrative worst-case stress test} of what happens without dedicated circuits, not as a proposed replacement cipher.
+
+Second, \textbf{vectorized software substitution remains comparatively efficient across every x86 generation tested.}
+Switching from hardware AES to ChaCha20 incurs a \fleetChachaRange CPU-time penalty across all \fleetNodes hosts, ranging from 1.45--1.75$\times$ on older Xeons to 2.37--2.57$\times$ on newer Intel and AMD chips.
+
+Third, \textbf{stronger handshake signatures cost much more per signature yet stay small at facility scale.}
+Across all \fleetNodes x86 hosts, standalone post-quantum key exchange with ML-KEM-768 has a similar measured CPU cost to classical X25519.
+Hybrid \code{X25519MLKEM768} retains both operations, adding only about 4\% of our most likely 0.5\,ms signing increment.
+By contrast, migrating off legacy P-256 signatures raises per-signature CPU time by \fleetPthreeEightFourRange to \fleetRsaThreeKRange depending on the target scheme, corroborated by \webPthreeEightFourRange to \webRsaThreeKRange spreads across the \webNodes ARM mobile clients.\footnote{Under OpenSSL on x86, standalone server-side ML-KEM-768 encapsulation (22\,$\mu$s median) is comparable to X25519 (24\,$\mu$s), so hybrid X25519MLKEM768 retains both operations; leaving ECDSA~P-256 raises signing time by \fleetPthreeEightFourRange for ECDSA~P-384, \fleetMldsaRange for ML-DSA-65, and \fleetRsaThreeKRange for RSA-3072 (roughly 3$\times$ slower than RSA-2048, making ML-DSA-65 faster to sign than RSA-3072 on every host). ARM mobile WebCrypto runs (\webAesHwRange~GB/s AES) span \webPthreeEightFourRange for P-384 and \webRsaThreeKRange for RSA-3072 (2.7--2.9$\times$ over RSA-2048); browser wrapper caveats are detailed in the Technical Supplement.}
+Endpoint signing executes once per full handshake, and certificate-authority signing only at issuance.
+These handshake upgrades therefore remain modest at facility scale unless extreme connection churn or fragmented handshake packets degrade network efficiency \citep{chrome2026mtc,letsencrypt2026crypto}.

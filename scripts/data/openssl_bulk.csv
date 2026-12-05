@@ -1,0 +1,4 @@
+key,cipher,mode,mb_s_64b,mb_s_256b,mb_s_1024b,mb_s_8192b,mb_s_16384b,gbps_16384b,time_multiplier_vs_aes_hw
+aes_256_gcm_hw,AES-256-GCM,Hardware (AES-NI + VAES),385.63,1361.99,3563.72,6942.62,7427.38,59.42,1.0
+chacha20_poly1305_simd,ChaCha20-Poly1305,Vectorized software (AVX2),748.64,1617.13,2837.88,2937.48,2880.85,23.05,2.58
+aes_256_gcm_sw,AES-256-GCM,Software fallback (AES-NI off),85.19,233.52,305.66,333.89,336.52,2.69,22.07

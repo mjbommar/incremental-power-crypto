@@ -1,0 +1,149 @@
+{
+  "metadata": {
+    "timestamp_utc": "2026-12-04T12:50:16+00:00",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i9-12900K",
+    "openssl_version": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+    "os": "Linux 7.0.0-42-generic (x86_64)",
+    "ia32cap_disable_aes": "~0x200000200000000:0:~0x200"
+  },
+  "bulk": [
+    {
+      "key": "aes_256_gcm_hw",
+      "cipher": "AES-256-GCM",
+      "mode": "Hardware (AES-NI + VAES)",
+      "mb_s_64b": 385.63,
+      "mb_s_256b": 1361.99,
+      "mb_s_1024b": 3563.72,
+      "mb_s_8192b": 6942.62,
+      "mb_s_16384b": 7427.38,
+      "gbps_16384b": 59.42,
+      "time_multiplier_vs_aes_hw": 1.0
+    },
+    {
+      "key": "chacha20_poly1305_simd",
+      "cipher": "ChaCha20-Poly1305",
+      "mode": "Vectorized software (AVX2)",
+      "mb_s_64b": 748.64,
+      "mb_s_256b": 1617.13,
+      "mb_s_1024b": 2837.88,
+      "mb_s_8192b": 2937.48,
+      "mb_s_16384b": 2880.85,
+      "gbps_16384b": 23.05,
+      "time_multiplier_vs_aes_hw": 2.58
+    },
+    {
+      "key": "aes_256_gcm_sw",
+      "cipher": "AES-256-GCM",
+      "mode": "Software fallback (AES-NI off)",
+      "mb_s_64b": 85.19,
+      "mb_s_256b": 233.52,
+      "mb_s_1024b": 305.66,
+      "mb_s_8192b": 333.89,
+      "mb_s_16384b": 336.52,
+      "gbps_16384b": 2.69,
+      "time_multiplier_vs_aes_hw": 22.07
+    }
+  ],
+  "asymmetric": [
+    {
+      "family": "Digital Signature",
+      "algorithm": "RSA-2048",
+      "primary_op": "Sign",
+      "ops_per_sec": 2578.5,
+      "ms_per_op": 0.38782237735117314,
+      "secondary_op": "Verify",
+      "secondary_ops_per_sec": 84606.0,
+      "secondary_ms_per_op": 0.011819492707373
+    },
+    {
+      "family": "Digital Signature",
+      "algorithm": "RSA-3072",
+      "primary_op": "Sign",
+      "ops_per_sec": 833.5,
+      "ms_per_op": 1.1997600479904018,
+      "secondary_op": "Verify",
+      "secondary_ops_per_sec": 39065.0,
+      "secondary_ms_per_op": 0.02559836170485089
+    },
+    {
+      "family": "Digital Signature",
+      "algorithm": "ECDSA P-256",
+      "primary_op": "Sign",
+      "ops_per_sec": 69924.6,
+      "ms_per_op": 0.014301118633499511,
+      "secondary_op": "Verify",
+      "secondary_ops_per_sec": 21901.0,
+      "secondary_ms_per_op": 0.04566001552440528
+    },
+    {
+      "family": "Digital Signature",
+      "algorithm": "ECDSA P-384",
+      "primary_op": "Sign",
+      "ops_per_sec": 8173.0,
+      "ms_per_op": 0.1223540927444023,
+      "secondary_op": "Verify",
+      "secondary_ops_per_sec": 3584.5,
+      "secondary_ms_per_op": 0.2789789370902497
+    },
+    {
+      "family": "KEM / Key Exchange",
+      "algorithm": "X25519 (ECDH)",
+      "primary_op": "Key agreement",
+      "ops_per_sec": 47120.5,
+      "ms_per_op": 0.021222185672902454,
+      "secondary_op": "",
+      "secondary_ops_per_sec": "",
+      "secondary_ms_per_op": ""
+    },
+    {
+      "family": "Digital Signature",
+      "algorithm": "Ed25519",
+      "primary_op": "Sign",
+      "ops_per_sec": 42508.0,
+      "ms_per_op": 0.023524983532511527,
+      "secondary_op": "Verify",
+      "secondary_ops_per_sec": 15302.0,
+      "secondary_ms_per_op": 0.06535093451836362
+    },
+    {
+      "family": "KEM / Key Exchange",
+      "algorithm": "ML-KEM-768",
+      "primary_op": "Encaps",
+      "ops_per_sec": 59820.1,
+      "ms_per_op": 0.01671678917286999,
+      "secondary_op": "Decaps",
+      "secondary_ops_per_sec": 38286.0,
+      "secondary_ms_per_op": 0.02611920806561145
+    },
+    {
+      "family": "KEM / Key Exchange",
+      "algorithm": "ML-KEM-1024",
+      "primary_op": "Encaps",
+      "ops_per_sec": 43424.5,
+      "ms_per_op": 0.02302847470897765,
+      "secondary_op": "Decaps",
+      "secondary_ops_per_sec": 28309.0,
+      "secondary_ms_per_op": 0.03532445512027977
+    },
+    {
+      "family": "Digital Signature",
+      "algorithm": "ML-DSA-65",
+      "primary_op": "Sign",
+      "ops_per_sec": 1748.5,
+      "ms_per_op": 0.5719187875321704,
+      "secondary_op": "Verify",
+      "secondary_ops_per_sec": 9346.5,
+      "secondary_ms_per_op": 0.1069919221098807
+    },
+    {
+      "family": "Digital Signature",
+      "algorithm": "ML-DSA-87",
+      "primary_op": "Sign",
+      "ops_per_sec": 1524.0,
+      "ms_per_op": 0.6561679790026247,
+      "secondary_op": "Verify",
+      "secondary_ops_per_sec": 6015.0,
+      "secondary_ms_per_op": 0.1662510390689942
+    }
+  ]
+}

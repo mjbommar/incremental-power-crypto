@@ -1,0 +1,94 @@
+\section{Power Model}
+\label{sec:model}
+
+In the June 2026 update from Lawrence Berkeley National Laboratory (LBNL), networking equipment accounts for 4.5\% of U.S. data center electricity \citep{smith2026lbnl}.
+That historical share is a poor guide to an accelerated cryptographic transition, because the core mechanism shifts load \emph{off} fixed-function network silicon and \emph{onto} higher-wattage host CPUs (\cref{fig:shock_channels}).
+Conversely, some traffic is \emph{already} encrypted on host CPUs, so counting all of its replacement work as new load would overstate the net penalty.
+We therefore formulate a net before-and-after accounting model, paired with a top-down share check and a separate capacity-displacement boundary.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.90\linewidth,
+    alt={Flow diagram linking compressed timelines to algorithmic cost, hardware offload cliff, software layer migration, direct power, and capacity displacement.}]{shock-channels}
+  \caption{Three compounding transmission channels driving incremental power demand during a cryptographic transition. Conditional endpoint-signing and web-certificate transitions remain confined to stage~1, where the R1 median is \mcOneMed and the P10--P90 range is \mcOneRange; symmetric cipher disruption activates stages~2 and~3, compounding direct CPU power with potential whole-system capacity displacement.}
+  \label{fig:shock_channels}
+\end{figure}
+
+Consider a conventional cloud facility with $N$ physical servers, average bidirectional traffic $B$ (Gbps/server), baseline IT load $P_{\mathrm{IT},0}$ (MW), and Power Usage Effectiveness $\mathrm{PUE}$, the ratio of total facility power to IT power.
+Baseline facility demand is then $P_{\mathrm{fac},0} = P_{\mathrm{IT},0}\cdot\mathrm{PUE}$.
+
+To avoid double-counting existing CPU encryption, we split affected traffic into two disjoint shares ($f_{\mathrm{off}} + f_{\mathrm{cpu}} \le 1$).
+The first share, $f_{\mathrm{off}}$, is traffic currently accelerated by fixed-function silicon (near-zero baseline host CPU work) that moves to software at effective throughput $T_1$ (Gbps/core) across $L_1$ effective passes.
+The second, $f_{\mathrm{cpu}}$, is traffic already encrypted on host CPUs at baseline $(L_0, T_0)$ that shifts to $(L_1, T_1)$, with displaced host AES work subtracted.
+Here $L_1$ is the workload-weighted average number of times a byte is encrypted or decrypted as it crosses separate boundaries.
+For example, $L_1 = 1.5$ corresponds to half of traffic encrypted once in transit and half encrypted twice (once on the wire and once at rest in object storage).
+Because $B$ measures network traffic, the model sizes encryption in flight; encryption at rest enters only through $L_1$, as an extra pass on bytes that also cross the network (\cref{sec:limitations}).
+Adding asymmetric handshake overhead at $H$ full handshakes per server-second and incremental CPU time $\Delta t_{\mathrm{hs}}$ (ms/handshake) yields net incremental busy cores
+\begin{equation}
+\label{eq:cores}
+\Delta C_{\mathrm{add}} \;=\; N B \left[ f_{\mathrm{off}}\frac{L_1}{T_1} \;+\; f_{\mathrm{cpu}}\max\!\left(0,\,\frac{L_1}{T_1} - \frac{L_0}{T_0}\right) \right] \;+\; N H \,\frac{\Delta t_{\mathrm{hs}}}{1000}.
+\end{equation}
+\textbf{In plain terms: traffic that loses its hardware help needs CPU cores for all of its encryption, traffic already on CPUs needs cores only for the added work, and each handshake adds a little time.}
+For example, suppose a byte is already encrypted on the host CPU with hardware AES and switches to ChaCha20.
+\Cref{eq:cores} then counts only the \emph{difference} in core-seconds per byte, not the full replacement cost.
+In general, net IT power change reflects existing-host marginal power, any new chassis provisioned once headroom is exhausted, and power saved by idling bypassed silicon: $\Delta P_{\mathrm{IT}} = \Delta P_{\mathrm{existing}} + n_{\mathrm{new}} P_{\mathrm{new}} - \Delta P_{\mathrm{saved}}$.
+In our scenario runs we set $\Delta P_{\mathrm{saved}} = 0$.\footnote{This is an upper-side simplification, because power saved when bypassed network chips sit idle remains unmeasured.}
+We represent host power response with a stylized effective power per busy core $W_{\mathrm{core}}$ (W/core).\footnote{$W_{\mathrm{core}}$ is a tunable fleet-average parameter rising from marginal headroom power in low-load regimes to provisioning-inclusive values under heavy load.}
+Gross incremental facility power and the relative facility premium are then
+\begin{equation}
+\label{eq:power}
+\Delta P_{\mathrm{fac}} \;=\; \frac{\Delta C_{\mathrm{add}}\, W_{\mathrm{core}}}{10^6}\,\mathrm{PUE},
+\qquad
+\delta_{\mathrm{fac}} \;=\; \frac{\Delta P_{\mathrm{fac}}}{P_{\mathrm{fac},0}} \;=\; \frac{\Delta C_{\mathrm{add}}\, W_{\mathrm{core}}}{10^6 \, P_{\mathrm{IT},0}}.
+\end{equation}
+\textbf{In plain terms: extra cores times watts per core times cooling overhead gives the added power, and dividing by the old total gives the percentage increase.}
+Under the proportional cooling-overhead assumption, $\mathrm{PUE}$ scales absolute megawatts linearly while canceling exactly from $\delta_{\mathrm{fac}}$.
+
+As a top-down check, if baseline cryptography accounts for fraction $s_{\mathrm{crypto}}$ of facility electricity and its average energy per operation rises by factor $M \ge 1$, then
+\begin{equation}
+\label{eq:topdown}
+\frac{\Delta E}{E_0} \;=\; s_{\mathrm{crypto}}\,(M - 1).
+\end{equation}
+\textbf{In plain terms: if encryption is a small slice of the electricity bill and it becomes $M$ times as costly, the whole bill grows by that slice times the increase in cost.}
+Even at $s_{\mathrm{crypto}} = 0.5\%$, a $20\times$ efficiency loss implies a \tdHalfTwenty facility increase.
+However, fleet-wide $s_{\mathrm{crypto}}$ remains unmeasured, so \cref{eq:topdown} serves as an analytical sensitivity check rather than a calibrated estimate.
+Separately, software fallback can force extra memory copies, saturate server memory bandwidth, or starve high-wattage AI accelerators of data.
+Suppose per-host power then rises by fraction $a$ while delivered workload throughput falls by fraction $d \in [0,1)$.
+Replicating hosts to preserve constant application output imposes a joint fleet power premium of
+\begin{equation}
+\label{eq:capacity}
+\delta_{\mathrm{fleet}}(a, d) \;=\; \frac{1 + a}{1 - d} - 1.
+\end{equation}
+\textbf{In plain terms: if each machine gets less work done, more machines are needed to do the same job, and any extra power per machine multiplies on top.}
+For $a = 0$ and $d = 10\%$, preserving output requires \capLossTen more capacity; for $a = d = 10\%$, the joint premium is \capJointTenTen, not $20\%$.
+To avoid double-counting with core provisioning, \cref{eq:capacity} is \emph{excluded} from the Monte Carlo draws in \cref{sec:scenarios} and treated as a separate boundary for throughput-bottlenecked clusters.
+
+To illustrate the model's order-of-magnitude behavior, we evaluate a stylized conventional cloud facility of \nServers servers averaging \baseServerW~W each.
+That gives \baseServerMW~MW of server IT load plus \baseNonServerMW~MW of network and storage load, or \baseItMW~MW of total IT load.
+At an illustrative modal $\mathrm{PUE} = \basePUE$ (between LBNL's 1.145 AI-facility average and 1.45 national average \citep{smith2026lbnl}), baseline facility demand is \baseFacMW~MW, or about 114\,GWh/yr.
+We test four regimes (\cref{tab:scenario_spec}) using broad triangular input ranges (log-triangular for $T_1$) meant to span plausible variation rather than pin down any single operator's fleet.
+
+Baseline host throughput is set to $T_0 = 25$\,Gbps/core with $L_0 = 1$, derated for real-world packet and operating-system overhead from our \fleetNodes-node lab range of \fleetAesHwGbpsRange\,Gbps/core.
+In R2, where $f_{\mathrm{cpu}}=0$, $T_1 \in [15, 25, 45]$\,Gbps/core spans older through modern server generations.
+Traffic $B \in [1, 3, 6]$\,Gbps/server (modal aggregate \baseAggTrafficTbps~Tbps) and $\mathrm{PUE} \in [1.15, 1.30, 1.45]$ span light-to-heavy utilization.
+R1 is a conditional endpoint-signing scenario with $H \in [20, 100, 300]$\,s$^{-1}$ and $\Delta t_{\mathrm{hs}} \in [0.10, 0.50, 1.20]$\,ms, anchored to our measured signature ranges in \cref{fig:microbenchmark}b.
+Hybrid post-quantum key exchange adds only a small incremental cost: about 22\,$\mu$s for the ML-KEM-768 component, or 4\% of the most likely 0.5\,ms signing increment.
+The modal column in \cref{tab:scenario_spec} evaluates the model at the single most likely value of every input, linking the point estimates directly to the Monte Carlo distributions.
+
+\begin{table}[t]
+\centering
+\caption{Illustrative scenario-input ranges (low--mode--high; $T_1$ log-triangular, others triangular) and resulting facility power premiums ($\delta_{\mathrm{fac}}$) for the stylized \baseFacMW~MW cloud facility, using the shared inputs in \cref{sec:model}.}
+\label{tab:scenario_spec}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}cccccrr@{}}
+\toprule
+\textbf{Regime} & $f_{\mathrm{off}}$ & $f_{\mathrm{cpu}}$ & $L_1$ & $T_1$ & $W_{\mathrm{core}}$ & \textbf{Modal} & \textbf{MC med.} \\
+ & (\%) & (\%) & (passes) & (Gbps/c) & (W) & $\delta_{\mathrm{fac}}$ & $\delta_{\mathrm{fac}}$ \\
+\midrule
+R1: Handshake \& web certs & 0 & 0 & 1.0 & 25 & 4--6--9 & \scOnePct & \mcOneMed \\
+R2: Partial offload loss & 10--25--45 & 0 & 1.0--1.0--1.2 & 15--25--45 & 4.5--6--9 & \scTwoPct & \mcTwoMed \\
+R3: Vectorized SW sub. & 25--45--65 & 15--30--35 & 1.0--1.1--1.5 & 8--14--24 & 5--7--10 & \scThreePct & \mcThreeMed \\
+R4: Unaccel.\ SW stress & 40--60--70 & 20--30--30 & 1.0--1.5--2.0 & 1.0--1.8--3.0 & 6--9--13 & \scFourPct & \mcFourMed \\
+\bottomrule
+\end{tabular}
+\end{table}

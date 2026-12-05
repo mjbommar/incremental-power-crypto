@@ -1,0 +1,59 @@
+[
+  {
+    "device_label": "Pixel 10",
+    "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+    "platform": "Linux armv81",
+    "cores": 8,
+    "secure_context": true,
+    "has_webcrypto": true,
+    "metrics": {
+      "webcrypto_aes256_gcm_mb_s": 977.7,
+      "js_chacha20_mb_s": 70.1,
+      "js_aes256_sw_mb_s": 38.63,
+      "p256_sign_s": 20861,
+      "p384_sign_s": 3093,
+      "rsa2048_sign_s": 2113.6,
+      "rsa3072_sign_s": 729.3
+    },
+    "client_ip": "192.168.1.65",
+    "received_utc": "2026-12-04T13:01:10+00:00"
+  },
+  {
+    "device_label": "Pixel 9 Pro XL",
+    "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+    "platform": "Linux armv81",
+    "cores": 8,
+    "secure_context": true,
+    "has_webcrypto": true,
+    "metrics": {
+      "webcrypto_aes256_gcm_mb_s": 1008.7,
+      "js_chacha20_mb_s": 50.7,
+      "js_aes256_sw_mb_s": 30.9,
+      "p256_sign_s": 16080,
+      "p384_sign_s": 2545.7,
+      "rsa2048_sign_s": 1710.5,
+      "rsa3072_sign_s": 587.9
+    },
+    "client_ip": "192.168.1.63",
+    "received_utc": "2026-12-04T13:02:00+00:00"
+  },
+  {
+    "device_label": "Apple iPad (10th Gen., A14 Bionic)",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Safari/605.1.15",
+    "platform": "MacIntel",
+    "cores": 4,
+    "secure_context": true,
+    "has_webcrypto": true,
+    "metrics": {
+      "webcrypto_aes256_gcm_mb_s": 393.4,
+      "js_chacha20_mb_s": 205.9,
+      "js_aes256_sw_mb_s": 35.35,
+      "p256_sign_s": 3681,
+      "p384_sign_s": 1955,
+      "rsa2048_sign_s": 749,
+      "rsa3072_sign_s": 275.7
+    },
+    "client_ip": "192.168.1.59",
+    "received_utc": "2026-12-04T13:36:36+00:00"
+  }
+]
