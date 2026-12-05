@@ -34,9 +34,9 @@ abstract: >-
   separate case where they disrupt hardware acceleration. At 500 terawatt-hours
   of U.S. data center electricity use and $70 per megawatt-hour, those medians
   translate to roughly 0.05 to 0.09 gigawatts, or $30 to $55 million per year.
-  By contrast, a future bulk-encryption transition that raised U.S. data center
-  electricity use by 1% to 5% would require 0.6 to 2.9 gigawatts of continuous
-  power and $350 million to $1.75 billion per year.
+  By contrast, a future bulk-encryption shock would add far more: a 1% to 5%
+  increase in U.S. data center electricity use equals 0.6 to 2.9 gigawatts of
+  continuous power and $350 million to $1.75 billion per year.
 
 classification:
   keywords:
