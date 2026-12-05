@@ -12,7 +12,7 @@ Empirical validation should therefore prioritize five controlled AC/DC metered p
   \item \textbf{Storage fallback:} compare self-encrypting drives against host-side software disk encryption under sequential and random I/O.
 \end{enumerate}
 A discontinuous jump in J/GB on a firewall or DPU caused solely by changing the negotiated cipher would establish the compatibility cliff empirically, independent of future cryptanalysis.
-The right metric depends on the workload: \emph{joules per authenticated handshake} for handshake upgrades, and \emph{joules per token} or \emph{training step} at constant output for AI clusters.
+The right metric depends on the workload: \emph{joules per gigabyte} for bulk network traffic and encrypted storage I/O, \emph{joules per authenticated handshake} for handshake upgrades, and \emph{joules per unit of delivered work}, such as an inference token or training step, on AI clusters to capture idle GPU power during host stalls (\cref{eq:capacity}).
 
 \paragraph{Limitations.}
 \label{sec:limitations}
