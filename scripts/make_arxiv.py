@@ -95,6 +95,24 @@ def inline_metadata(main_tex: str, metadata_tex: str) -> str:
     return new
 
 
+def prune_inactive_bib_branch(packages_tex: str, use_biblatex: bool) -> str:
+    """Keep only the active bibliography branch in preamble/packages.tex.
+
+    arXiv's static pre-flight scanner flags both \\usepackage{biblatex} and
+    \\bibliography{...} even when one sits inside an inactive \\ifPaperBibNatbib
+    branch ('multiple bibliography types used: [biblatex, plain]').
+    """
+    pattern = re.compile(
+        r"\\ifPaperBibNatbib\n(?P<natbib>.*?)^\\else\n(?P<biblatex>.*?)^\\fi\n",
+        re.DOTALL | re.MULTILINE,
+    )
+    m = pattern.search(packages_tex)
+    if not m:
+        return packages_tex
+    kept = m.group("biblatex") if use_biblatex else m.group("natbib")
+    return packages_tex[:m.start()] + kept + packages_tex[m.end():]
+
+
 def main() -> None:
     keep_comments = "--keep-comments" in sys.argv[1:]
     if not PAPER_YAML.exists():
@@ -137,6 +155,13 @@ def main() -> None:
         main_src = (LATEX / "main.tex").read_text()
         (stage / "main.tex").write_text(
             inline_metadata(main_src, metadata.read_text()))
+
+        # Strip inactive biblatex/natbib branch so arXiv's static scanner sees
+        # only one bibliography system.
+        pkg_file = stage / "preamble" / "packages.tex"
+        if pkg_file.exists():
+            pkg_file.write_text(
+                prune_inactive_bib_branch(pkg_file.read_text(), biblatex))
 
         # Ship the .bbl next to main.tex.
         if bbl.exists():
