@@ -6,6 +6,7 @@ Raw single-core speed does not map linearly onto full-system wall power, because
 Closing this gap requires controlled AC/DC metered tests across five boundaries: toggling CPU AES instructions against vectorized and software fallback on production x86 and ARM servers; comparing inline SmartNIC/DPU offload against host software at matched link throughput; switching an IPsec tunnel on a fixed-function firewall from offloaded AES to a non-offloaded cipher; measuring TLS and post-quantum stacks under realistic session reuse; and comparing self-encrypting drives against host software disk encryption.
 A discontinuous jump in joules per gigabyte caused solely by changing the negotiated cipher on a firewall or DPU would establish the compatibility cliff empirically, independent of future cryptanalysis.
 The right metric depends on the workload: \emph{joules per gigabyte} for bulk network traffic and encrypted storage I/O, \emph{joules per authenticated handshake} for handshake upgrades, and \emph{joules per unit of delivered work}, such as an inference token or training step, on AI clusters to capture idle GPU power during host stalls (\cref{eq:capacity}).
+Unfortunately, as we do not currently have access to a spare data center to dedicate to these tests, we leave full-scale wall-power validation to operators and other researchers.
 
 \paragraph{Limitations.}
 \label{sec:limitations}
