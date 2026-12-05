@@ -2,30 +2,21 @@
 \label{sec:validation}
 
 Two empirical gaps separate these conditional bounds from calibrated national forecasts: fleet-wide telemetry isolating the cryptographic power share ($s_{\mathrm{crypto}}$ in \cref{eq:topdown}), and wall-socket power measurements across hardware offload cliffs.
-Raw single-core encryption speed does not map linearly onto full-system wall power: idle server draw, processor power-boosting limits, memory power, and bypassed network-card savings all alter net watts per gigabyte.
-Empirical validation should therefore prioritize five controlled AC/DC metered protocols:
-\begin{enumerate}[itemsep=0.15em, topsep=0.3em]
-  \item \textbf{CPU instruction toggles:} measure wall-socket \emph{joules per protected gigabyte} (J/GB) on production x86 and ARM servers for hardware AES versus vectorized backup ciphers and software fallback.
-  \item \textbf{SmartNIC/DPU inline offload:} compare identical encrypted link throughput with inline hardware offload enabled versus host software fallback.
-  \item \textbf{Firewall algorithm cliff:} measure throughput and wall power on a firewall with fixed-function offload chips switching an encrypted (IPsec) tunnel from offloaded AES to a non-offloaded backup cipher.
-  \item \textbf{Web encryption (TLS) and post-quantum stack overhead:} quantify J/GB, J/handshake, and tail latency across operating-system, application, and proxy encryption stacks under realistic session-reuse rates.
-  \item \textbf{Storage fallback:} compare self-encrypting drives against host-side software disk encryption under sequential and random I/O.
-\end{enumerate}
-A discontinuous jump in J/GB on a firewall or DPU caused solely by changing the negotiated cipher would establish the compatibility cliff empirically, independent of future cryptanalysis.
+Raw single-core speed does not map linearly onto full-system wall power, because idle server draw, processor boost limits, memory power, and bypassed network-card savings all alter net watts per gigabyte.
+Closing this gap requires controlled AC/DC metered tests across five boundaries: toggling CPU AES instructions against vectorized and software fallback on production x86 and ARM servers; comparing inline SmartNIC/DPU offload against host software at matched link throughput; switching an IPsec tunnel on a fixed-function firewall from offloaded AES to a non-offloaded cipher; measuring TLS and post-quantum stacks under realistic session reuse; and comparing self-encrypting drives against host software disk encryption.
+A discontinuous jump in joules per gigabyte caused solely by changing the negotiated cipher on a firewall or DPU would establish the compatibility cliff empirically, independent of future cryptanalysis.
 The right metric depends on the workload: \emph{joules per gigabyte} for bulk network traffic and encrypted storage I/O, \emph{joules per authenticated handshake} for handshake upgrades, and \emph{joules per unit of delivered work}, such as an inference token or training step, on AI clusters to capture idle GPU power during host stalls (\cref{eq:capacity}).
 
 \paragraph{Limitations.}
 \label{sec:limitations}
-Six limitations bound our estimates.
-First, the model is a \emph{static operating-state analysis} under frozen hardware; it omits refresh schedules and transition duration.
-Second, our \fleetNodes-node x86 and \webNodes-device ARM benchmarks measure single-core encryption speed on laboratory hardware rather than production multi-socket server fleets under wall-socket metering.
-Our baseline facility size, effective core wattage $W_{\mathrm{core}}$, and throughput derating are also stylized, tunable scenario inputs rather than site-specific engineering measurements.
-Third, R1 models standardized classical and post-quantum handshake upgrades; layering additional, slower backup post-quantum algorithms could raise handshake costs above R1.
+Several modeling bounds apply.
+The formulation is a static operating-state analysis under frozen hardware that omits refresh schedules, transition duration, latency degradation, and relaxed internal encryption.
+Our \fleetNodes-node x86 and \webNodes-device ARM runs measure single-core speed on laboratory hardware rather than wall-metered production servers, while baseline facility size, $W_{\mathrm{core}}$, and throughput derating remain stylized scenario inputs rather than site telemetry.
+Monte Carlo draws sample inputs independently with $\Delta P_{\mathrm{saved}} = 0$, so positive traffic--handshake correlation would widen the upper tails, and our intervals reflect chosen distributions rather than empirical fleet uncertainty.
 
-Fourth, Monte Carlo inputs are sampled independently with $\Delta P_{\mathrm{saved}} = 0$.
-Positive traffic--handshake correlation would widen the upper tails, and our intervals reflect chosen input distributions rather than fleet telemetry.
-Fifth, scenarios hold delivered application workload constant rather than allowing latency degradation or relaxed internal encryption.
-Sixth, storage is only partly covered: the model captures encryption at rest only as extra passes on network traffic, omitting local storage I/O that never crosses the network and the one-time re-encryption of stored data.
+Two domain exclusions also lean conservative.
+R1 covers standardized classical and post-quantum handshake upgrades, so layering slower backup post-quantum algorithms could raise handshake costs above R1.
+More importantly, storage is only partly covered: encryption at rest enters only as extra passes on network traffic, omitting local storage I/O that never crosses the network and the one-time re-encryption of stored data.
 If a storage cipher changed, our premiums would therefore likely understate the power impact, especially for storage-heavy facilities.
 
 \section{Conclusion}
